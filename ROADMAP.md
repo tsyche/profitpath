@@ -152,6 +152,8 @@ Industry Benchmarks (item 10) stays out of the top 3: it is blocked on sourcing 
 
 ## Monetization Strategy
 
+The [monetization feasibility report](docs/research/monetization-feasibility.md) records the score, evidence, and next paid validation test.
+
 Privacy-first freemium model planned post-launch. The app remains free until demand is validated. No ads; anonymous page-load counting is disclosed in the [privacy policy](docs/privacy-policy.md).
 
 ---
