@@ -5,7 +5,7 @@
 **Status:** Shipped
 **Fold into:** [experience-levels.md](../../experience-levels.md) (gating and section locations) and the "Key Files Structure" / UI notes in [AGENTS.md](../../../AGENTS.md) and [CLAUDE.md](../../../CLAUDE.md).
 
-**Archived:** 2026-10-27, folded into `docs/experience-levels.md`, `AGENTS.md`, `CLAUDE.md`, and `docs/ledger/ROADMAP_SHIPPED.md`.
+> Archived 2026-10-27: folded into `docs/experience-levels.md`, `AGENTS.md`, `CLAUDE.md`, and `docs/ledger/ROADMAP_SHIPPED.md`.
 
 ## Problem
 

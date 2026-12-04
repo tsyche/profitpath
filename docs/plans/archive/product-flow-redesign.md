@@ -1,6 +1,6 @@
 # ProfitPath product-flow redesign
 
-**Archived:** 2026-10-29; folded into [FEATURES.md](../../../FEATURES.md), [experience levels](../../experience-levels.md), and [architecture notes](../../../AGENTS.md). Remaining acceptance work is in [ROADMAP item 40](../../../ROADMAP.md).
+> Archived 2026-10-29: folded into [FEATURES.md](../../../FEATURES.md), [experience levels](../../experience-levels.md), and [architecture notes](../../../AGENTS.md). Remaining acceptance work is in [ROADMAP item 40](../../../ROADMAP.md).
 
 **TL;DR:** Introduce Model, Results, and Compare workspaces inside one scenario context, with a remembered Settings choice between the original Classic layout and Workspaces during the transition. Keep live feedback while editing, make each offering manageable on its own, and reveal specialist tools when they help answer a question.
 

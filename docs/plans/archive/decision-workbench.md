@@ -1,6 +1,6 @@
 # Decision workbench (ROADMAP items 36-39)
 
-**Archived:** 2026-10-29; folded into [FEATURES.md](../../../FEATURES.md) and [architecture notes](../../../AGENTS.md).
+> Archived 2026-10-29: folded into [FEATURES.md](../../../FEATURES.md) and [architecture notes](../../../AGENTS.md).
 
 **TL;DR:** Turn scenario planning into a decision tool: build options as saved scenarios, compare them in one plain-language view under conservative assumptions, and share the whole set with one link. Most building blocks already exist; this plan connects them.
 
