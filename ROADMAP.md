@@ -25,10 +25,11 @@ Industry Benchmarks (item 10) stays out of the top 3: it is blocked on sourcing 
 
 ## Fully Prioritized Backlog (high → low)
 
-41. **Retire the temporary minimatch override** *(conditional follow-up, 2026-11-10)*
+41. **Retire the temporary security overrides** *(conditional follow-up, 2026-11-10; widened 2026-12-05)*
     - The 11 moderate development dependency findings are resolved: full `npm audit` reports zero after rimraf 6.1.4/glob 14.0.4 and the minimatch 11.0.6 override. See the [shipped ledger](docs/ledger/ROADMAP_SHIPPED.md).
-    - Wait for ESLint/config-array and typescript-eslint to request patched minimatch themselves. Retain the override while their declared ranges still select vulnerable 10.x.
-    - Acceptance: remove the override only when a fresh lockfile install, full audit, lint, typecheck and unit tests pass without it.
+    - 2026-12-05: 26 Dependabot alerts were fixed with overrides for minimatch (^11.0.10), tar (^8.0.2), cross-spawn (^7.1.1), glob (^14.0.6) and terser (^5.51.3). tar is a major bump under `@capacitor/cli`, so smoke-test `extractTemplate` on `assets/*.tar.gz` whenever it changes.
+    - Wait for ESLint/config-array, typescript-eslint and the other parents to request patched versions themselves. Retain each override while their declared ranges still select vulnerable versions.
+    - Acceptance: remove an override only when a fresh lockfile install, full audit, lint, typecheck and unit tests pass without it.
     - Effort: ~30 minutes once upstream ranges support the patched dependency.
 
 42. **Workspace tour repair**
@@ -40,6 +41,13 @@ Industry Benchmarks (item 10) stays out of the top 3: it is blocked on sourcing 
     - Compare the full release browser suite with one and two workers to reduce CI duration and runner minutes.
     - Acceptance: record duration, failures and retries under comparable conditions; retain two workers only if reliability is preserved and runtime materially improves.
     - Effort: ~1-2 hours, including runner time.
+
+44. **Fix native local e2e failures** *(found 2026-12-05 during the Dependabot override run)*
+    - Native Playwright Firefox doesn't launch on the primary Mac ("Could not find profile folder"), failing 323 tests. `just test-e2e-container --project=firefox` passes (319 passed, 4 skipped), so it's a local launch issue, not an app bug.
+    - Native Chromium fails 3 tests on a clean tree: setup-groups persist, and workspace-keyboard at 1440px and 375px. Cause not investigated.
+    - Until fixed, local `just test-e2e` is mostly noise; use the container run for Firefox.
+    - Acceptance: native `just test-e2e` passes on a clean tree, or each remaining failure is documented with its cause.
+    - Effort: ~1-3 hours.
 
 **Advanced Analytics (4-6 Hour Tasks)**
 
