@@ -3,6 +3,7 @@
 **TL;DR:** Build seasonality as a display-only monthly lens over `calc()`, like the membership panel, not as a change to `calc()`. A 12-month demand profile that averages 100% leaves annual figures untouched but shows peak-month capacity, monthly cash flow and the low-cash month. Geographic pricing is split out into item 10, because it is a data-sourcing problem.
 
 **Status:** Draft
+**Last updated:** 2026-10-30
 **Fold into:** [FEATURES.md](../../FEATURES.md)
 
 ## Contents
