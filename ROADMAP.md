@@ -28,6 +28,7 @@ Industry Benchmarks (item 10) stays out of the top 3: it is blocked on sourcing 
 41. **Retire the temporary security overrides** *(conditional follow-up, 2026-11-10; widened 2026-12-05)*
     - The 11 moderate development dependency findings are resolved: full `npm audit` reports zero after rimraf 6.1.4/glob 14.0.4 and the minimatch 11.0.6 override. See the [shipped ledger](docs/ledger/ROADMAP_SHIPPED.md).
     - 2026-12-05: 26 Dependabot alerts were fixed with overrides for minimatch (^11.0.10), tar (^8.0.2), cross-spawn (^7.1.1), glob (^14.0.6) and terser (^5.51.3). tar is a major bump under `@capacitor/cli`, so smoke-test `extractTemplate` on `assets/*.tar.gz` whenever it changes.
+    - 2026-12-15: removed the uuid, undici, cross-spawn, glob and terser overrides; no resolved version moved, and `npm ci`, audit, lint, typecheck and unit tests pass (e2e not run). Only minimatch and tar remain.
     - Wait for ESLint/config-array, typescript-eslint and the other parents to request patched versions themselves. Retain each override while their declared ranges still select vulnerable versions.
     - Acceptance: remove an override only when a fresh lockfile install, full audit, lint, typecheck and unit tests pass without it.
     - Effort: ~30 minutes once upstream ranges support the patched dependency.
