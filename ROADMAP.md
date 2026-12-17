@@ -63,6 +63,20 @@ Industry Benchmarks (item 10) stays out of the top 3: it is blocked on sourcing 
     - Acceptance: monthly results reconcile to the annual base and expose peak capacity/cash trough; regional pricing scope needs Tim's decision.
     - Effort: ~4-5 hours
 
+**Small-business cash decisions**
+
+47. **Monthly cash buffer and owner pay**
+    - Start with opening cash and rough monthly receipts and payments, or use a saved ProfitPath model as a starting point. Coordinate seasonal assumptions with item 11.
+    - Show month-end cash, the lowest projected balance and month, and the impact of a planned owner draw or a slow month. Keep cash timing distinct from annual profit.
+
+48. **Purchase and financing what-if**
+    - Compare buying now with cash, financing, and waiting. Reuse the existing purchase and loan calculations where applicable. Show monthly payment, total interest, and the effect of each option on the cash forecast from item 47.
+    - Show how many additional jobs at the selected offering's contribution per job would cover the purchase. Surface cases with no positive contribution or insufficient modeled capacity.
+    - Provide a direct entry point with sample data suitable for a small-business landing page.
+
+49. **Price for target owner pay**
+    - Build on the existing reverse calculator. Show what price a selected service would need to cover modeled costs and hit the owner's take-home target at the modeled sales volume. Make the volume and tax assumptions visible.
+
 **Layout & Information Architecture** *(new category — Tim independently flagged this as "getting very busy on a single scrollable page view," agreed with while building the Sound Stage scenario)*
 
 46. **Mobile UX density research and alternative-design spike** *(requested 2026-11-11; deferred)*
@@ -162,6 +176,8 @@ Industry Benchmarks (item 10) stays out of the top 3: it is blocked on sourcing 
 ## Monetization Strategy
 
 The [monetization feasibility report](docs/research/monetization-feasibility.md) records the score, evidence, and next paid validation test.
+
+PayoffPath is planned as a separate consumer debt payoff forecasting app in the same product family. Candidate shared branding and web delivery cover both products. ProfitPath’s business cash decision features are tracked in items 47–49.
 
 Privacy-first freemium model planned post-launch. The app remains free until demand is validated. No ads; anonymous page-load counting is disclosed in the [privacy policy](docs/privacy-policy.md).
 
