@@ -1,8 +1,7 @@
 import {
   MAX_WEIGHT, MONTHS, SEASONALITY_ALL_ZERO_NOTE, SEASONALITY_ASSUMPTIONS, SEASONALITY_ONE_TIME_NOTE, SEASONALITY_PRESET_NOTE,
-  SEASONALITY_PRESETS, SEASONALITY_WEIGHTS_NOTE, flatSeasonality, monthlyView, overCapacityWarning, typedSeasonality
+  SEASONALITY_PRESETS, SEASONALITY_WEIGHTS_NOTE, flatSeasonality, fmtMonthMoney as money, monthlyView, overCapacityWarning, typedSeasonality
 } from '../../src/calculations/seasonality';
-import { fmtMoney0 } from '../../src/calculations/currency';
 import type { CalcResult } from '../../src/types';
 import { escapeHtml } from '../services/miscService';
 import { showToast } from '../services/modalService';
@@ -15,9 +14,6 @@ import { fmtPct1 } from '../utils/format';
 import { $ } from '../utils/dom';
 
 /** Seasonality panel (ROADMAP item 11): picks a demand profile and shows the year month by month. */
-
-// Rounding noise around zero would otherwise print as "-$0"
-const money = (n: number) => fmtMoney0(Math.abs(n) < 0.5 ? 0 : n);
 
 function presetId(weights: number[]): string {
   return SEASONALITY_PRESETS.find((p) => p.weights.every((w, i) => w === weights[i]))?.id ?? 'custom';

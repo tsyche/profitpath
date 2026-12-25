@@ -118,7 +118,7 @@ export function handleCSVImport(file: File) {
       return;
     }
 
-    const { settings, offerings, expenses, resources, membershipPlans, memberProfiles } = result.data!;
+    const { settings, offerings, expenses, resources, membershipPlans, memberProfiles, seasonality } = result.data!;
     clearPendingInputs();
     if (usesWorkspaces()) {
       const reportCase = /^Range case:\s*(Conservative|Optimistic) case\s*$/m.exec(String(e.target!.result));
@@ -138,10 +138,11 @@ export function handleCSVImport(file: File) {
     if (settings.productiveUtilizationPct !== undefined) state.productiveUtilizationPct = settings.productiveUtilizationPct;
     if (settings.targetUtilizationPct !== undefined) state.targetUtilizationPct = settings.targetUtilizationPct;
 
-    // Apply imported offerings; expenses and resources only when the CSV had that section
+    // Apply imported offerings; expenses, resources and seasonality only when the CSV had that section
     if (offerings.length > 0) state.offerings = offerings as AppOffering[];
     if (expenses !== undefined) state.expenses = expenses;
     if (resources !== undefined) state.resources = resources;
+    if (seasonality !== undefined) state.seasonality = seasonality;
     // Plans and profiles name offerings by id; the import replaced those ids, so references the CSV did not re-link are dropped
     if (membershipPlans !== undefined) state.membershipPlans = membershipPlans;
     if (memberProfiles !== undefined) state.memberProfiles = memberProfiles;

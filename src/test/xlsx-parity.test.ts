@@ -180,7 +180,9 @@ describe('Excel workbook carries the whole persisted model (roadmap 33)', () => 
 
   it('is a real zip workbook, not a CSV blob under an .xlsx name', () => {
     expect(String.fromCharCode(bytes[0], bytes[1])).toBe('PK');
-    expect(sheets.map((s) => s.name)).toEqual([
+    // SEASONALITY is always present (seasonal-exports); the older sheets keep their order
+    expect(sheets.map((s) => s.name)).toContain('SEASONALITY');
+    expect(sheets.map((s) => s.name).filter((n) => n !== 'SEASONALITY')).toEqual([
       'Report',
       'BUSINESS PARAMETERS',
       'FINANCIAL RESULTS',

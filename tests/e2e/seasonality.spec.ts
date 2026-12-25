@@ -788,3 +788,61 @@ test('a group run cost and a membership fee edited after a keyboard undo are the
   await page.locator('#membershipToggle').click();
   await check('#membershipEditor input[data-kind="plan"][data-k="monthlyFee"]', '50');
 });
+
+// ---- seasonal-exports: the profile travels through a real CSV download and import ----
+
+async function downloadText(page: Page, exporter: 'exportAsCSV' | 'exportAsHTML') {
+  const [download] = await Promise.all([
+    page.waitForEvent('download'),
+    page.evaluate(async name => {
+      const menu = document.querySelector<HTMLElement>(`.export-option[data-format="${name}"]`);
+      menu!.click();
+    }, exporter === 'exportAsCSV' ? 'csv' : 'html')
+  ]);
+  const chunks: Buffer[] = [];
+  for await (const chunk of await download.createReadStream()) chunks.push(chunk as Buffer);
+  return Buffer.concat(chunks).toString('utf8');
+}
+const importCsv = async (page: Page, text: string) => {
+  await page.locator('#csvFileInput').setInputFiles({ name: 'in.csv', mimeType: 'text/csv', buffer: Buffer.from(text) });
+};
+
+test('an exported CSV restores its profile over another one, and an older CSV keeps the current one', async ({ page }) => {
+  await start(page);
+  await fillMonths(page, SPIKE);
+  const spiky = await downloadText(page, 'exportAsCSV');
+  await preset(page).selectOption('flat');
+  const flat = await downloadText(page, 'exportAsCSV');
+  await preset(page).selectOption('summer');
+
+  await importCsv(page, spiky);
+  await expect(page.getByText('Imported 1 offering successfully')).toBeVisible();
+  await expect.poll(() => profile(page)).toEqual(SPIKE);
+  expect(await typedValues(page)).toEqual(asText(SPIKE));
+  await expect(await cell(page, 'January', /revenue/i)).toHaveText('$90,000');
+
+  await preset(page).selectOption('summer');
+  await importCsv(page, flat);
+  await expect.poll(() => profile(page)).toEqual(FLAT);
+  await expect(preset(page)).toHaveValue('flat');
+
+  await preset(page).selectOption('summer');
+  const older = flat.split('\n\n').filter(block => !block.startsWith('SEASONALITY')).join('\n\n')
+    .replace(/^"Other Overhead",1000,/m, '"Other Overhead",2000,');
+  await importCsv(page, older);
+  await expect.poll(async () => (await appState(page)).monthlyCosts).toBe(2000);
+  expect(await profile(page)).toEqual(SUMMER);
+});
+
+test('the downloaded HTML report shows the same monthly figures as the panel', async ({ page }) => {
+  await start(page);
+  await preset(page).selectOption('summer');
+  const html = await downloadText(page, 'exportAsHTML');
+  const report = await page.context().newPage();
+  await report.setContent(html);
+  const june = report.locator('tr').filter({ hasText: /^\s*Jun/ });
+  await expect(june).toHaveCount(1);
+  for (const header of [/revenue/i, /^net/i]) await expect(june).toContainText(await (await cell(page, 'June', header)).innerText());
+  await expect(june).toContainText('137.0%');
+  await expect(report.locator('body')).toContainText(/overtime|extra help/i);
+});

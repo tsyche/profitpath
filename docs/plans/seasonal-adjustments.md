@@ -2,13 +2,14 @@
 
 **TL;DR:** Build seasonality as a display-only monthly lens over `calc()`, like the membership panel, not as a change to `calc()`. A 12-month demand profile that averages 100% leaves annual figures untouched but shows peak-month capacity, monthly cash flow and the low-cash month. Geographic pricing is split out into item 10, because it is a data-sourcing problem.
 
-**Status:** Draft
-**Last updated:** 2026-10-30
+**Status:** Building (all three slices built; not yet merged)
+**Last updated:** 2026-12-24
 **Fold into:** [FEATURES.md](../../FEATURES.md)
 
 ## Contents
 
 - [Problem](#problem)
+- [Owner decisions](#owner-decisions)
 - [Decision](#decision)
 - [Model](#model)
 - [Interactions](#interactions)
@@ -29,6 +30,23 @@ What a flat annual model hides:
 - **Resource pinch:** a booth, room or truck pool can be the monthly bottleneck even when annual use is low.
 
 An annual total does not change when demand moves between months, so this is not an input to profit. It is a timing view.
+
+## Owner decisions
+
+Made 2026-12-24. Where they differ from the draft text below, these win.
+
+| Topic | Draft | Decided |
+|---|---|---|
+| Subscription revenue | All revenue follows demand | Stays flat; delivery work and costs follow the season. Other offering types move fully |
+| One-time purchases | Amortized expenses flat across months | Monthly net stays amortized; cash takes the full purchase in January, with a visible label |
+| Cash | Opening balance an open question | Output only ("opening cash needed"), year 1 before tax. Entered opening cash, owner draws and slow months stay in ROADMAP item 47 |
+| Entry | Monthly, maybe a quarterly preset | Monthly only; weights stored as typed and normalized when calculating |
+| Over capacity | Not specified | Month keeps its revenue and is warned as assuming overtime or extra help, in the panel and exports |
+| Memberships | A separate flat line | Left out of the monthly view |
+| CSV/Excel | One row of 12 values | A SEASONALITY section with 12 rows, plus a MONTHLY VIEW section when not flat |
+| Regional pricing | Move to item 10 | Done; item 11 renamed Seasonality |
+
+The per-pool bottleneck chart (slice 4) was not built; it is ROADMAP item 11f.
 
 ## Decision
 

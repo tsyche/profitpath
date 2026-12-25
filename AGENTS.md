@@ -43,7 +43,7 @@ assets/
 │   ├── industryTemplates.ts # INDUSTRY_TEMPLATES presets (Templates menu)
 │   ├── scenarioService.ts  # Scenario management
 │   ├── stateManager.ts     # State persistence helpers
-│   ├── visualizationService.ts # Chart and visualization logic (gauge, waterfall)
+│   ├── visualizationService.ts # Chart and visualization logic (gauge, waterfall, seasonality chart)
 │   └── advancedChartsService.ts # Heat map, radar scorecard, client funnel
 └── utils/              # Helper utilities
     ├── chartUtils.ts       # Chart configuration and rendering
@@ -65,7 +65,7 @@ src/
 │   ├── resources.ts      # Optional extra capacity pools (booth, room): sanitizer and annual hours; optional `staffFree` flag (tagged offerings draw no staff hours); calc() caps forecast clients per pool and reports poolUtilization + bottleneck
 │   ├── groupRuns.ts      # Group offerings: costPerRun sanitizer and breakEvenSeats; calc() charges the run cost per cohort (Current) or per filled seat (Forecast); table in assets/components/GroupRunsPanel.ts
 │   ├── membership.ts     # Membership / prepaid-credit what-if: one plan vs one member profile priced from the offerings; credits at list by default, stacking opt-in per plan; display only, never feeds calc() (persisted in scenarios, share URL and CSV as membershipPlans/memberProfiles; optional per-offering visitsLow/visitsHigh on a profile give calcMembershipRange's min/base/max band; maxMembers reports members that fit per staff/pool and recommendFee the lowest fee for a target margin; panel in assets/components/MembershipPanel.ts, docs/plans/archive/membership-calculator.md)
-│   ├── seasonality.ts   # Optional 12-month demand profile (0-300 raw weights): display-only monthly revenue/net/cash/capacity view over calc(); never feeds calc(); panel in assets/components/SeasonalityPanel.ts
+│   ├── seasonality.ts   # Optional 12-month demand profile (0-300 raw weights, presets or typed per month): display-only monthly revenue/net/cash/capacity view over calc(); never feeds calc(); panel in assets/components/SeasonalityPanel.ts; exports add the weights always and the monthly view when not flat (assets/services/reportSections.ts, miscService.ts)
 │   ├── membershipFloor.ts # Single-service full-redemption/cash-limit stress prices and same-profile plan value warnings; floor display only
 │   └── expenses.ts       # Expense line items: categories, frequencies (weekly, monthly, annual, one-time amortized over lifeYears), sanitizer, annualization, cost-by-category breakdown
 ├── insights/           # Rules-based insights + what-ifs, reverse calculator (both built on calc()), mix optimizer
@@ -226,7 +226,7 @@ To exercise different business situations, use the Templates menu, which loads r
 
 ### Testing Strategy
 
-#### Test Coverage (920 unit tests across 84 files — 919 passing, 1 existing skip — plus 708 Playwright e2e cases across 53 files, Chromium + Firefox)
+#### Test Coverage (983 unit tests across 86 files — 982 passing, 1 existing skip — plus 804 Playwright e2e cases across 54 files, Chromium + Firefox)
 - **Unit Tests**: Business logic, calculation engine, utility functions
 - **Integration Tests**: UI components and user workflows
 - **Fuzz Tests**: Seeded property tests for the calculation engine and input sanitizers (`src/test/fuzz.test.ts`)

@@ -4,6 +4,7 @@
 
 ## Shipped index
 
+- [x] 2026-12-24 — 11. Seasonality
 - [x] 2026-11-10 — Responsive decision comparison review
 - [x] 2026-11-10 — 45. Live driver slider in the decision workbench
 - [x] 2026-11-10 — 41. Development dependency security advisories
@@ -81,6 +82,24 @@
 - [x] 2026-04 to 2026-06 (months documented) — 1-3. Read-only Scenario Sharing, Tax & Financial Report Generator, Performance Optimization & Caching
 
 ## Archived entries
+
+### 2026-12-24 — 11. Seasonality
+
+A display-only monthly view over `calc()`: five presets or a typed weight for each
+month, a table and chart of monthly revenue, costs, net, cash, balance and capacity,
+the peak month, lowest balance and opening cash needed, and a warning for months
+over 100% capacity. The profile is saved with the scenario and travels in share
+links. Annual figures never change.
+
+CSV and Excel carry the weights (CSV import restores them) and, for a non-flat
+profile, the monthly view. PDF, HTML, email and financial reports add the 12 months,
+and the financial report's quarters follow the profile. Regional pricing moved to
+item 10. See [FEATURES.md](../../FEATURES.md#seasonality) and the
+[design](../plans/seasonal-adjustments.md).
+
+Follow-ups: entered opening cash, owner draws and slow months are in
+[ROADMAP.md item 47](../../ROADMAP.md); a per-pool monthly chart is in
+[ROADMAP.md item 11f](../../ROADMAP.md), only if real use asks for it.
 
 ### 2026-11-10 — Responsive decision comparison review
 

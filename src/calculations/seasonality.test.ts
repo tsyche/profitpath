@@ -3,8 +3,8 @@ import { calc } from './index';
 import { setRangeCase, RANGE_CASES } from './rangeCase';
 import {
   MONTHS, SEASONALITY_PRESETS, flatSeasonality, isFlatSeasonality, monthlyView,
-  normalizeSeasonality, sanitizeSeasonality, typedSeasonality
-} from './seasonality';
+  normalizeSeasonality, sanitizeSeasonality, typedSeasonality, fmtMonthMoney } from './seasonality';
+import { importFromCSV } from '../../assets/services/miscService';
 
 // Expected values are worked out by hand from the slice criteria, not from the module's output.
 const FLAT = Array(12).fill(100);
@@ -283,5 +283,25 @@ describe('capacity name', () => {
     const renamed = viewOf('Sauna');
     expect(renamed.capacityName).toBe('Sauna capacity');
     expect(renamed.months[0].pools.map((pool) => pool.name)).toContain('Sauna');
+  });
+});
+
+describe('CSV SEASONALITY section', () => {
+  const csv = (rows: string[]) => 'Offerings\nName,P,S,H,V,M,C\nA,100,12,1,0,100,0\n\nSEASONALITY\nMonth,Demand weight\n' + rows.join('\n');
+
+  it('loads one damaged row as an average month and keeps the rows after it', () => {
+    const rows = MONTHS.map((month, i) => (i === 2 ? '"March"' : `"${month}",${i * 10}`));
+    expect(importFromCSV(csv(rows)).data?.seasonality).toEqual([0, 10, 100, 30, 40, 50, 60, 70, 80, 90, 100, 110]);
+  });
+
+  it('ends at the next section title', () => {
+    const rows = [...MONTHS.map((month) => `"${month}",50`), 'MONTHLY VIEW', 'Month,Revenue (USD)', '"January",999'];
+    expect(importFromCSV(csv(rows)).data?.seasonality).toEqual(Array(12).fill(50));
+  });
+});
+
+describe('fmtMonthMoney', () => {
+  it('never prints a negative zero for rounding noise', () => {
+    expect(fmtMonthMoney(-1e-9)).toBe(fmtMonthMoney(0));
   });
 });

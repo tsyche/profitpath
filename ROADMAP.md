@@ -57,15 +57,10 @@ Industry Benchmarks (item 10) stays out of the top 3: it is blocked on sourcing 
     - Remaining: industry benchmark comparisons, regional pricing data, success metric standards
     - Effort: ~4-6 hours (templates done; focus on benchmarking data)
 
-11. **Seasonality**
-    - Shipped in the app: a panel with demand presets and a monthly profit, cash and capacity table ([design](docs/plans/seasonal-adjustments.md)). Annual figures never change.
-    - Remaining: typing each month's weight with a chart, then seasonal months in CSV, Excel, PDF, HTML and email exports.
-    - Effort: ~3 hours
-
 **Small-business cash decisions**
 
 47. **Monthly cash buffer and owner pay**
-    - Start with opening cash and rough monthly receipts and payments, or use a saved ProfitPath model as a starting point. Coordinate seasonal assumptions with item 11.
+    - Start with opening cash and rough monthly receipts and payments, or use a saved ProfitPath model as a starting point. Build it on the seasonality module (`src/calculations/seasonality.ts`, shipped as item 11 in the [shipped ledger](docs/ledger/ROADMAP_SHIPPED.md)), which already gives monthly net, the low month and opening cash needed. What it does not take yet: entered opening cash, owner draws and slow months.
     - Show month-end cash, the lowest projected balance and month, and the impact of a planned owner draw or a slow month. Keep cash timing distinct from annual profit.
 
 48. **Purchase and financing what-if**
@@ -106,6 +101,11 @@ Industry Benchmarks (item 10) stays out of the top 3: it is blocked on sourcing 
     - No integration work until real usage establishes the need.
     - 🧑 needs-human: real usage must demonstrate the gap and establish integration semantics.
     - Effort: scope after evidence; acceptance must prevent double-counting plan revenue, redemptions, labor and capacity.
+
+11f. **Per-pool monthly bottleneck chart (conditional)** *(remaining follow-up from shipped 11)*
+    - The seasonality panel charts the year's busiest pool and lists every pool's monthly use in its table. Add a per-pool monthly chart only if real use asks for it.
+    - 🧑 needs-human: real use must show that the table and single-pool chart are not enough.
+    - Effort: scope after a request.
 
 45f. **Live driver follow-ups (conditional)** *(remaining follow-up from shipped 45)*
     - The decision workbench driver slider (ROADMAP 45, shipped 2026-11-10) is display-only and single-driver. Two parked next steps from its original out-of-scope line: multi-driver sliders (the price × utilization heat map already covers two drivers) and saving slider positions in decision links.

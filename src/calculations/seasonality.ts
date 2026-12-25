@@ -6,6 +6,7 @@
 import { annualizeExpense, loanYearOne, sanitizeExpenses } from './expenses';
 import { clamp } from '../../assets/utils/helpers';
 import { STAFF_POOL_ID } from './resources';
+import { fmtMoney0 } from './currency';
 import type { CalcResult, CalcState, PoolUtilization } from '../types';
 
 export const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'] as const;
@@ -30,6 +31,11 @@ export const SEASONALITY_ASSUMPTIONS: readonly string[] = [
   'Group run costs are an allocation by demand, not a run schedule.',
   'Part-year resources are shown as a yearly average.'
 ];
+
+/** Money in the panel and the reports; rounding noise around zero would otherwise print as "-$0". */
+export function fmtMonthMoney(n: number): string {
+  return fmtMoney0(Math.abs(n) < 0.5 ? 0 : n);
+}
 
 /** Float noise allowed before a month counts as over capacity. */
 const TOLERANCE = 1e-9;

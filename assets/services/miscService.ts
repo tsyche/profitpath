@@ -1,4 +1,7 @@
-import { flatSeasonality } from '../../src/calculations/seasonality';
+import {
+  MONTHS, SEASONALITY_ASSUMPTIONS, SEASONALITY_ONE_TIME_NOTE, flatSeasonality, fmtMonthMoney, overCapacityWarning,
+  sanitizeSeasonality, type MonthlyView
+} from '../../src/calculations/seasonality';
 import { sanitizeScenarioState } from '../../src/sharing/sanitizeScenario';
 export { sanitizeScenarioState } from '../../src/sharing/sanitizeScenario';
 // Miscellaneous Helpers and UI Logic
@@ -15,7 +18,7 @@ import type { AppOffering, AppState, CalcResult, ExperienceLevel, Offering, Scen
 import { deflateSync, inflateSync, strToU8, strFromU8 } from 'fflate';
 import { errMsg } from '../utils/helpers';
 import { buildXLSX } from '../utils/xlsx';
-import { buildReportSections, buildWorkbookSheets, reportPreamble, type ReportCell } from './reportSections';
+import { buildReportSections, buildWorkbookSheets, reportPreamble, seasonalView, type ReportCell } from './reportSections';
 import { calc as calculate, normalizeOfferingType } from '../../src/calculations/index';
 import { getRangeCase, RANGE_CASE_LABELS, rangeCaseTag } from '../../src/calculations/rangeCase';
 import { displayPrice, isOneTime, isPerSession } from '../../src/calculations/offeringPrice';
@@ -186,6 +189,53 @@ function reportConclusionHTML(state: AppState, metrics: CalcResult): string {
       ${reportResultRows(metrics).map(([label, value]) => `<tr><th scope="row">${label}</th><td>${escapeHtml(value)}</td></tr>`).join('')}
     </tbody></table>
   </section>`;
+}
+
+function seasonalSummaryLines(view: MonthlyView): string[] {
+  return [
+    `Peak month: ${MONTHS[view.peakMonth]}, ${view.months[view.peakMonth].capacityPct.toFixed(1)}% of ${view.capacityName}`,
+    `Lowest balance: ${fmtMonthMoney(view.lowestBalance)} at the end of ${MONTHS[view.lowestBalanceMonth]}`,
+    `Opening cash needed: ${fmtMonthMoney(view.openingCashNeeded)}`
+  ];
+}
+
+/** The monthly view for the PDF, HTML and financial reports; empty for a flat profile. */
+function seasonalReportHTML(state: AppState, metrics: CalcResult): string {
+  const view = seasonalView(state, metrics);
+  if (!view) return '';
+  const warning = overCapacityWarning(view.monthsOverCapacity, view.capacityName);
+  const head = ['Month', 'Revenue', 'Variable cost', 'Fixed cost', 'Net', 'Cash change', 'Balance', 'Capacity use'];
+  const rows = view.months.map((m) => `<tr><th scope="row" style="background:none;color:inherit">${MONTHS[m.month]}</th>${
+    [m.revenue, m.variableCosts, m.fixedCosts, m.net, m.cashChange, m.balance].map((v) => `<td>${escapeHtml(fmtMonthMoney(v))}</td>`).join('')
+  }<td>${m.capacityPct.toFixed(1)}%</td></tr>`).join('');
+  return `<div class="section">
+    <h2>Monthly view (before tax)</h2>
+    <ul style="list-style-position:inside">${seasonalSummaryLines(view).map((line) => `<li>${escapeHtml(line)}</li>`).join('')}</ul>
+    ${warning ? `<p style="margin:8px 0"><strong>${escapeHtml(warning)}</strong></p>` : ''}
+    <div style="overflow-x:auto">
+      <table style="font-size:12px">
+        <thead><tr>${head.map((h) => `<th scope="col">${h}</th>`).join('')}</tr></thead>
+        <tbody>${rows}</tbody>
+      </table>
+    </div>
+    <p>${[...SEASONALITY_ASSUMPTIONS, SEASONALITY_ONE_TIME_NOTE].join(' ')}</p>
+  </div>`;
+}
+
+/** One short line per month, as long mailto links can be truncated. Empty for a flat profile, else it starts a new block. */
+function seasonalEmailText(state: AppState, metrics: CalcResult): string {
+  const view = seasonalView(state, metrics);
+  if (!view) return '';
+  const warning = overCapacityWarning(view.monthsOverCapacity, view.capacityName);
+  return '\n\n' + [
+    'Monthly view (revenue / net / capacity use):',
+    ...view.months.map((m) =>
+      `${MONTHS[m.month].slice(0, 3)}: ${fmtMonthMoney(m.revenue)} / ${fmtMonthMoney(m.net)} / ${m.capacityPct.toFixed(1)}%`),
+    ...seasonalSummaryLines(view),
+    ...(warning ? [warning] : []),
+    SEASONALITY_ASSUMPTIONS[0],
+    SEASONALITY_ONE_TIME_NOTE
+  ].join('\n');
 }
 
 export function csvCell(value: unknown) {
@@ -834,6 +884,7 @@ export function exportAsPDF() {
         <p><span class="label">Productive Utilization:</span> ${fmtPct(state.productiveUtilizationPct)}</p>
         <p><span class="label">Target Utilization:</span> ${fmtPct(state.targetUtilizationPct)}</p>
       </div>
+      ${seasonalReportHTML(state, metrics)}
       
       <div class="section">
         <h2>Service Offerings</h2>
@@ -921,6 +972,7 @@ export async function exportAsHTML() {
     <div class="metric"><span class="label">Productive Utilization:</span> <span class="value">${fmtPct(state.productiveUtilizationPct)}</span></div>
     <div class="metric"><span class="label">Target Utilization:</span> <span class="value">${fmtPct(state.targetUtilizationPct)}</span></div>
   </div>
+  ${seasonalReportHTML(state, metrics)}
   
   <div class="section">
     <h2>Service Offerings</h2>
@@ -981,18 +1033,18 @@ export function exportAsFinancialReport() {
   const grossMarginPct = metrics.revenue > 0 ? (grossProfit / metrics.revenue * 100) : 0;
   const netMarginPct = metrics.revenue > 0 ? (metrics.income / metrics.revenue * 100) : 0;
   const totalTax = (metrics.seTax || 0) + (metrics.federalTax || 0);
-  const qRev = Math.round(metrics.revenue / 4);
-  const qIncome = Math.round(metrics.income / 4);
-  const qVariableCosts = Math.round((metrics.variableCosts || 0) / 4);
-  const qFixedCosts = Math.round((metrics.totalFixedCosts || 0) / 4);
+  const view = seasonalView(state, metrics);
+  // A flat year splits evenly; a seasonal one adds up each quarter's three months
+  const quarter = (q: number, key: 'revenue' | 'variableCosts' | 'fixedCosts' | 'net', annual: number) =>
+    view ? view.months.slice(q * 3 - 3, q * 3).reduce((sum, m) => sum + m[key], 0) : Math.round(annual / 4);
 
   const quarterRows = [1, 2, 3, 4].map(q => `
     <tr>
       <td>Q${q} ${year}</td>
-      <td>${fmt(qRev)}</td>
-      <td>${fmt(qVariableCosts)}</td>
-      <td>${fmt(qFixedCosts)}</td>
-      <td>${fmt(qIncome)}</td>
+      <td>${fmt(quarter(q, 'revenue', metrics.revenue))}</td>
+      <td>${fmt(quarter(q, 'variableCosts', metrics.variableCosts || 0))}</td>
+      <td>${fmt(quarter(q, 'fixedCosts', metrics.totalFixedCosts || 0))}</td>
+      <td>${fmt(quarter(q, 'net', metrics.income))}</td>
       <td>${fmt(metrics.quarterlyEst || 0)}</td>
     </tr>`).join('');
 
@@ -1090,7 +1142,10 @@ export function exportAsFinancialReport() {
       <td>${fmt(totalTax)}</td>
     </tr>
   </table>
-  <p class="tax-note">Note: Quarterly figures assume uniform distribution. Actual results may vary with seasonality.</p>
+  <p class="tax-note">${view
+    ? 'Note: Quarterly figures follow the seasonal profile shown in the monthly view. Actual results may vary.'
+    : 'Note: Quarterly figures assume uniform distribution. Actual results may vary with seasonality.'}</p>
+  ${seasonalReportHTML(state, metrics)}
 
   <h2>Tax Liability Estimate — ${year}</h2>
   ${taxNote}
@@ -1161,7 +1216,9 @@ export function shareViaEmail() {
     `- Target Utilization: ${fmtPct(state.targetUtilizationPct)}\n\n` +
     `Service Offerings:\n${offeringsText}\n\n` +
     (state.notes?.trim() ? `Scenario notes:\n${state.notes}\n\n` : '') +
-    `View full analysis at: ${encodeScenarioToURL(state) || getShareBase()}`
+    `View full analysis at: ${encodeScenarioToURL(state) || getShareBase()}` +
+    // Last, so a truncated mailto link loses months rather than the share link
+    seasonalEmailText(state, metrics)
   );
 
   window.location.href = `mailto:?subject=${subject}&body=${body}`;
@@ -1462,7 +1519,7 @@ const SETTINGS_KEYS: Record<string, string> = {
   targetutilizationpct: 'targetUtilizationPct', 'target utilization': 'targetUtilizationPct'
 };
 
-type CsvSection = 'settings' | 'offerings' | 'expenses' | 'resources' | 'plans' | 'profiles' | 'none';
+type CsvSection = 'settings' | 'offerings' | 'expenses' | 'resources' | 'plans' | 'profiles' | 'seasonality' | 'none';
 
 function csvSectionOf(line: string): CsvSection | null {
   const isComment = line.startsWith('#');
@@ -1472,6 +1529,7 @@ function csvSectionOf(line: string): CsvSection | null {
   if (/^resources$/i.test(text)) return 'resources';
   if (/^membership plans$/i.test(text)) return 'plans';
   if (/^member profiles$/i.test(text)) return 'profiles';
+  if (/^seasonality$/i.test(text)) return 'seasonality';
   if (/^(service )?offerings$/i.test(text)) return 'offerings';
   if (/^(business )?(settings|parameters)$/i.test(text)) return 'settings';
   return isComment ? null : 'none';
@@ -1497,6 +1555,7 @@ export function importFromCSV(csvText: string) {
   const rawPlans: Array<{ row: Record<string, unknown>; names: string[]; included: VisitsByName }> = [];
   type VisitsByName = Record<string, number>;
   const rawProfiles: Array<{ name: string; visits: VisitsByName; low?: VisitsByName; high?: VisitsByName }> = [];
+  const rawWeights: Array<string | undefined> = [];
 
   try {
     const lines = csvText.split('\n').map((line) => line.trim()).filter((line) => line);
@@ -1507,14 +1566,17 @@ export function importFromCSV(csvText: string) {
     let sawResources = false;
     let sawPlans = false;
     let sawProfiles = false;
+    let sawSeasonality = false;
 
     for (const line of lines) {
-      const next = csvSectionOf(line);
+      // A quoted month with its weight cell missing is a damaged row, not the start of another section
+      const next: CsvSection | null = section === 'seasonality' && line.startsWith('"') ? null : csvSectionOf(line);
       if (next) {
         if (next === 'expenses') sawExpenses = true;
         if (next === 'resources') sawResources = true;
         if (next === 'plans') sawPlans = true;
         if (next === 'profiles') sawProfiles = true;
+        if (next === 'seasonality') sawSeasonality = true;
         section = next;
         headerSeen = false;
         continue;
@@ -1572,6 +1634,11 @@ export function importFromCSV(csvText: string) {
         const [name, visits, low, high] = splitCsvLine(line);
         const asMap = (cell?: string) => parseJsonCell(cell, (v) => !!v && typeof v === 'object' && !Array.isArray(v)) as VisitsByName | undefined;
         if (name) rawProfiles.push({ name, visits: asMap(visits) ?? {}, low: asMap(low), high: asMap(high) });
+      }
+
+      if (section === 'seasonality') {
+        if (!headerSeen) { headerSeen = true; continue; }
+        rawWeights.push(splitCsvLine(line)[1]);
       }
 
       if (section === 'offerings') {
@@ -1664,6 +1731,9 @@ export function importFromCSV(csvText: string) {
       }), uuid)
       : undefined;
 
+    // undefined means the CSV had no seasonality section: callers keep the current profile
+    const seasonality = sawSeasonality ? sanitizeSeasonality(rawWeights) : undefined;
+
     // Validate offerings
     if (offerings.length === 0) {
       errors.push('CSV must contain at least 1 offering');
@@ -1671,7 +1741,7 @@ export function importFromCSV(csvText: string) {
     }
 
     // Success
-    return { success: true, data: { settings, offerings, expenses, resources, membershipPlans, memberProfiles }, errors };
+    return { success: true, data: { settings, offerings, expenses, resources, membershipPlans, memberProfiles, seasonality }, errors };
   } catch (e) {
     return { success: false, errors: [`Parse error: ${errMsg(e)}`] };
   }

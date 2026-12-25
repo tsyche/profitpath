@@ -36,7 +36,7 @@ Client-side profitability and capacity simulator for recurring service businesse
 - **Experience Levels**: Beginner, Intermediate, and Advanced modes with appropriate feature sets
 - **Core Features**: Forecast/current mode simulation, revenue composition charts with interactive hover tooltips, scenario management with localStorage persistence
 - **Business Intelligence**: Break-even analysis with visual indicators, contribution margin calculations, profitability insights, rich dashboard visualizations
-- **Advanced Export**: Multi-format reporting (printable PDF, Excel with formulas, HTML pages), email sharing, and portable scenario/comparison links. Scheduled delivery requires a server and is unavailable.
+- **Advanced Export**: Multi-format reporting (printable PDF, Excel with formulas, HTML pages), email sharing, seasonal monthly figures when a demand pattern is set, and portable scenario/comparison links. Scheduled delivery requires a server and is unavailable.
 - **Data Validation**: Comprehensive input validation with contextual error messages and business logic checks
 - **Collaboration**: Shareable URLs for sharing scenarios with stakeholders, automatic URL loading on page load
 - **Templates**: Industry-specific templates for consulting, cleaning, landscaping, handyman, fitness, and photography services

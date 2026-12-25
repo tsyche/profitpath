@@ -46,6 +46,7 @@ ProfitPath is a comprehensive profitability and capacity simulator for recurring
 - **Your own months**: Type a weight from 0 to 300 for each month; weights are relative, so the year's total is unchanged. A chart shows monthly net, running balance and the capacity used by the busiest pool (staff or a named resource), with months over 100% hatched and marked ✅
 - **Display only**: Annual results never change. The pattern is saved with the scenario and travels in share links; Reset, templates and Start blank return to Flat ✅
 - **Assumptions**: Before tax, one January to December year. Payroll, overhead, loan payments and per-transaction fees are one twelfth a month; subscription revenue stays flat while its delivery work follows demand; one-time purchases count in January; months over 100% capacity keep their revenue and are flagged ✅
+- **Exports**: CSV and Excel always include the 12 weights, and CSV import restores them. With a non-flat pattern, CSV, Excel, PDF, HTML, email and the financial report also carry the 12 months, peak month, lowest balance, opening cash needed and any over-capacity warning; the financial report's quarters follow the pattern. A flat pattern adds no monthly view ✅
 
 ### Export & Reporting
 - **Multiple Formats**: CSV with detailed headers and units, Excel workbooks, printable PDF reports, and standalone HTML pages

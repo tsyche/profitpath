@@ -141,7 +141,9 @@ test.describe('Export Functionality - E2E', () => {
 
       expect(download.suggestedFilename()).toMatch(/^profitpath-export-\d{4}-\d{2}-\d{2}\.xlsx$/);
       const sheets = readXLSX(new Uint8Array(readFileSync(await download.path()!)));
-      expect(sheets.map((s) => s.name)).toEqual([
+      // SEASONALITY is always present; the older sheets keep their order
+      expect(sheets.map((s) => s.name)).toContain('SEASONALITY');
+      expect(sheets.map((s) => s.name).filter((n) => n !== 'SEASONALITY')).toEqual([
         'Report',
         'BUSINESS PARAMETERS',
         'FINANCIAL RESULTS',

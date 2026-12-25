@@ -21,6 +21,10 @@ import { sanitizeCostPerRun } from '../../src/calculations/groupRuns';
 import { sanitizeResources } from '../../src/calculations/resources';
 import { sanitizePlans, sanitizeProfiles } from '../../src/calculations/membership';
 import { formatMoney0, normalizeCurrency } from '../../src/calculations/currency';
+import {
+  MONTHS, SEASONALITY_ASSUMPTIONS, SEASONALITY_ONE_TIME_NOTE, isFlatSeasonality, monthlyView, overCapacityWarning,
+  sanitizeSeasonality, typedSeasonality, type MonthlyView
+} from '../../src/calculations/seasonality';
 import type { XlsxSheet } from '../utils/xlsx';
 
 export type ReportCell = string | number;
@@ -77,6 +81,39 @@ function offeringRow(o: AppOffering, st: AppState): ReportCell[] {
     o.salesLossPctLow ?? '',
     o.salesLossPctHigh ?? ''
   ];
+}
+
+/** The monthly view every export adds; null for a flat profile, which adds none. `results` must be calc(st). */
+export function seasonalView(st: AppState, results: CalcResult): MonthlyView | null {
+  const weights = sanitizeSeasonality(st.seasonality);
+  return isFlatSeasonality(weights) ? null : monthlyView(st, results, weights);
+}
+
+// Adding 0 turns -0 into 0
+const round = (n: number, places = 2) => Math.round(n * 10 ** places) / 10 ** places + 0;
+
+/** Numbers stay numbers so the workbook can sum them; the currency is named in the headers. */
+function monthlySection(view: MonthlyView, cur: string): ReportSection {
+  const warning = overCapacityWarning(view.monthsOverCapacity, view.capacityName);
+  return {
+    title: 'MONTHLY VIEW',
+    header: [
+      'Month', ...['Revenue', 'Variable cost', 'Fixed cost', 'Net', 'Cash change', 'Balance'].map((h) => `${h} (${cur})`),
+      'Capacity use (%)'
+    ],
+    rows: [
+      ...view.months.map((m) => [
+        MONTHS[m.month], ...[m.revenue, m.variableCosts, m.fixedCosts, m.net, m.cashChange, m.balance].map((v) => round(v)),
+        round(m.capacityPct, 1)
+      ]),
+      ['Peak month', MONTHS[view.peakMonth], view.capacityName],
+      ['Lowest balance', round(view.lowestBalance), MONTHS[view.lowestBalanceMonth]],
+      ['Opening cash needed', round(view.openingCashNeeded)],
+      ...(warning ? [[warning]] : []),
+      [SEASONALITY_ASSUMPTIONS[0]],
+      [SEASONALITY_ONE_TIME_NOTE]
+    ]
+  };
 }
 
 /** Title, generated stamp and lens — the lines above the first section. */
@@ -164,6 +201,11 @@ export function buildReportSections(st: AppState, results: CalcResult): ReportSe
       p.name, byName(p.visits), p.visitsLow ? byName(p.visitsLow) : '', p.visitsHigh ? byName(p.visitsHigh) : ''
     ])
   });
+
+  const weights = typedSeasonality(st.seasonality);
+  sections.push({ title: 'SEASONALITY', header: ['Month', 'Demand weight'], rows: MONTHS.map((month, i) => [month, weights[i]]) });
+  const view = seasonalView(st, results);
+  if (view) sections.push(monthlySection(view, cur));
 
   const notes = typeof st.notes === 'string' ? st.notes.trim() : '';
   if (notes) sections.push({ title: 'PRESENTATION NOTES', header: ['Note'], rows: [[notes]], csv: false });
