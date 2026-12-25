@@ -18,5 +18,6 @@ describe('over-capacity warning', () => {
   it('is empty without an over-capacity month and names the months otherwise', () => {
     expect(overCapacityWarning([])).toBe('');
     expect(overCapacityWarning([0, 11])).toContain('January, December');
+    expect(overCapacityWarning([0], 'Room capacity')).toContain('Over 100% of Room capacity in January.');
   });
 });

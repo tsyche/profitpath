@@ -96,7 +96,7 @@ function generateCacheKey(state: CalcState) {
     processingFeePerTransaction: state.processingFeePerTransaction,
     transactionsPerMonth: state.transactionsPerMonth,
     expenses: sanitizeExpenses(state.expenses).map(e => [e.category, e.amount, e.frequency, e.lifeYears, e.loanAprPct]),
-    resources: sanitizeResources(state.resources).map(r => [r.id, r.hoursPerWeek, r.weeksPerYear, r.staffFree === true]),
+    resources: sanitizeResources(state.resources).map(r => [r.id, r.name, r.hoursPerWeek, r.weeksPerYear, r.staffFree === true]),
     productiveUtilizationPct: state.productiveUtilizationPct,
     targetUtilizationPct: state.targetUtilizationPct,
     offerings: (Array.isArray(state.offerings) ? state.offerings : []).filter(o => o && typeof o === 'object').map(o => ({

@@ -43,6 +43,7 @@ ProfitPath is a comprehensive profitability and capacity simulator for recurring
 
 ### Seasonality
 - **Monthly view**: Pick Flat, Summer peak, Winter peak, Holiday or School year (editable starting points, not industry data) to see 12 months of revenue, costs, net, cash and capacity, with the peak month, lowest balance and opening cash needed ✅
+- **Your own months**: Type a weight from 0 to 300 for each month; weights are relative, so the year's total is unchanged. A chart shows monthly net, running balance and the capacity used by the busiest pool (staff or a named resource), with months over 100% hatched and marked ✅
 - **Display only**: Annual results never change. The pattern is saved with the scenario and travels in share links; Reset, templates and Start blank return to Flat ✅
 - **Assumptions**: Before tax, one January to December year. Payroll, overhead, loan payments and per-transaction fees are one twelfth a month; subscription revenue stays flat while its delivery work follows demand; one-time purchases count in January; months over 100% capacity keep their revenue and are flagged ✅
 

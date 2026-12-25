@@ -202,7 +202,7 @@ function wire() {
 }
 
 function initGroupRunsSection() {
-  initGroupRunsPanel({ getState: () => state, pushHistory, refresh: refreshAfterResourceEdit });
+  initGroupRunsPanel({ getState: () => state, refresh: refreshAfterResourceEdit });
   renderGroupRunsTable();
 }
 

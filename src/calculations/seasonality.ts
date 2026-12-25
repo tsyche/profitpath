@@ -5,6 +5,7 @@
  */
 import { annualizeExpense, loanYearOne, sanitizeExpenses } from './expenses';
 import { clamp } from '../../assets/utils/helpers';
+import { STAFF_POOL_ID } from './resources';
 import type { CalcResult, CalcState, PoolUtilization } from '../types';
 
 export const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'] as const;
@@ -19,6 +20,8 @@ export const SEASONALITY_PRESETS: readonly { id: string; label: string; weights:
 
 /** Panel and (later) export wording; only the warning may mention overtime or extra help. */
 export const SEASONALITY_PRESET_NOTE = 'Presets are editable starting points, not industry data.';
+export const SEASONALITY_WEIGHTS_NOTE = 'Weights are relative: a month with twice the weight of another gets twice the demand, and the year\'s total stays the same.';
+export const SEASONALITY_ALL_ZERO_NOTE = 'At least one month must be above 0. A flat year is shown until then.';
 export const SEASONALITY_ONE_TIME_NOTE = 'One-time purchases are counted in full in January cash.';
 export const SEASONALITY_ASSUMPTIONS: readonly string[] = [
   'Figures are before tax and cover one January to December year, with the cash balance starting at zero.',
@@ -30,7 +33,7 @@ export const SEASONALITY_ASSUMPTIONS: readonly string[] = [
 
 /** Float noise allowed before a month counts as over capacity. */
 const TOLERANCE = 1e-9;
-const MAX_WEIGHT = 300;
+export const MAX_WEIGHT = 300;
 
 export function flatSeasonality(): number[] {
   return Array<number>(12).fill(100);
@@ -46,6 +49,12 @@ export function sanitizeSeasonality(raw: unknown): number[] {
   if (!Array.isArray(raw) || raw.length !== 12) return flatSeasonality();
   const weights = Array.from(raw, sanitizeWeight);
   return weights.some((w) => w > 0) ? weights : flatSeasonality();
+}
+
+/** The values to show in the month inputs: as typed, so twelve zeros stay zeros while a flat year is calculated. */
+export function typedSeasonality(raw: unknown): number[] {
+  const allZero = Array.isArray(raw) && raw.length === 12 && raw.every((w) => w === 0);
+  return allZero ? Array<number>(12).fill(0) : sanitizeSeasonality(raw);
 }
 
 /** Scales the profile to a mean of 100 so the months add up to the year. */
@@ -82,6 +91,8 @@ export interface MonthRow {
 
 export interface MonthlyView {
   months: MonthRow[];
+  /** What every capacity % measures: the year's busiest pool, "staff capacity" or "<resource> capacity". */
+  capacityName: string;
   peakMonth: number;
   lowestBalance: number;
   lowestBalanceMonth: number;
@@ -154,6 +165,7 @@ export function monthlyView(state: CalcState, metrics: CalcResult, weights: numb
   }
   return {
     months,
+    capacityName: (metrics.bottleneck.id === STAFF_POOL_ID ? 'staff' : metrics.bottleneck.name) + ' capacity',
     peakMonth: peak.month,
     lowestBalance: lowest.balance,
     lowestBalanceMonth: lowest.month,
@@ -163,8 +175,8 @@ export function monthlyView(state: CalcState, metrics: CalcResult, weights: numb
 }
 
 /** Empty when no month is over capacity. */
-export function overCapacityWarning(monthsOverCapacity: number[]): string {
+export function overCapacityWarning(monthsOverCapacity: number[], capacityName = 'capacity'): string {
   if (!monthsOverCapacity.length) return '';
   const names = monthsOverCapacity.map((m) => MONTHS[m]).join(', ');
-  return `Over 100% capacity in ${names}. These months keep their full revenue, which assumes overtime or extra help.`;
+  return `Over 100% of ${capacityName} in ${names}. These months keep their full revenue, which assumes overtime or extra help.`;
 }

@@ -2,6 +2,7 @@ import type { CalcResult } from '../../src/types';
 import { escapeHtml } from "./miscService";
 import { fmtMoney0, fmtMoneyK } from '../../src/calculations/currency';
 import type { RangeBand, RangeMetric, RangeResult } from '../../src/calculations/ranges';
+import { MONTHS, type MonthlyView } from '../../src/calculations/seasonality';
 
 // Import formatting utilities
 const fmtPct1 = (n: number) => (Number.isFinite(n) ? n : 0).toFixed(1) + '%';
@@ -87,6 +88,59 @@ function rangeChart(metric: RangeMetric, label: string, band: RangeBand | undefi
     <div class="chart-range-values"><span>Min ${fmt(band.min)}</span><span>Base ${fmt(band.base)}</span><span>Max ${fmt(band.max)}</span></div>
     <p class="smallprint">Viewed case (dot): ${fmt(current)}. Input bounds; not a confidence interval.</p>
   </figure>`;
+}
+
+/** Monthly net (bars) and running balance (line) over the busiest pool's capacity; months over 100% are hatched and flagged. */
+export function createSeasonalityChart(view: MonthlyView) {
+  const finite = (n: number) => (Number.isFinite(n) ? n : 0);
+  const money = (n: number) => fmtMoney0(Math.abs(n) < 0.5 ? 0 : finite(n));
+  const months = view.months;
+  const text = (tx: number, ty: number, content: string, anchor = 'end') =>
+    `<text x="${tx}" y="${ty}" text-anchor="${anchor}" font-size="10" fill="var(--text)">${content}</text>`;
+  const rule = (y: number, extra = '') => `<line x1="${left}" x2="${left + slot * 12}" y1="${y}" y2="${y}" stroke="var(--muted)" ${extra}/>`;
+
+  const values = months.flatMap((row) => [finite(row.net), finite(row.balance)]);
+  const max = Math.max(0, ...values);
+  const min = Math.min(0, ...values);
+  // Widen the gutter for long amounts (millions, three-letter currencies) so they are not clipped
+  const left = Math.max(44, 8 + 6.2 * Math.max(money(max).length, money(min).length));
+  const slot = (354 - left) / 12;
+  const x = (i: number) => left + i * slot + slot / 2;
+  const moneyY = (v: number) => 18 + (max - finite(v)) / (max - min || 1) * 104;
+  const zero = moneyY(0);
+  // Skip an end label that would sit on top of the zero label
+  const scale = [max, min].filter((v) => Math.abs(moneyY(v) - zero) >= 11).concat(0)
+    .map((v) => text(left - 5, moneyY(v) + 3.5, money(v))).join('');
+  const netBars = months.map((row, i) => `<rect x="${x(i) - 7}" y="${Math.min(zero, moneyY(row.net))}" width="14" height="${Math.abs(moneyY(row.net) - zero)}" fill="var(--${row.net < 0 ? 'bad' : 'good'})" opacity=".75"/>`).join('');
+  const balance = `<polyline points="${months.map((row, i) => `${x(i)},${moneyY(row.balance)}`).join(' ')}" fill="none" stroke="var(--text)" stroke-width="2"/>` +
+    months.map((row, i) => `<circle cx="${x(i)}" cy="${moneyY(row.balance)}" r="2.5" fill="var(--text)"/>`).join('');
+
+  const capacityMax = Math.max(100, ...months.map((row) => finite(row.capacityPct)));
+  const height = (pct: number) => finite(pct) / capacityMax * 60;
+  const capacityBars = months.map((row, i) => {
+    const over = view.monthsOverCapacity.includes(row.month);
+    const top = 222 - height(row.capacityPct);
+    return `<rect x="${x(i) - 7}" y="${top}" width="14" height="${height(row.capacityPct)}" ${over ? 'fill="url(#seasonalityHatch)" stroke="var(--text)" stroke-width="1.5" data-over="true"' : 'fill="var(--muted)" opacity=".6"'}/>` +
+      (over ? text(x(i), top - 3, '!', 'middle') : '');
+  }).join('');
+
+  // SVG text does not wrap, so a long resource name is cut in the heading; the text alternative keeps it whole
+  const name = view.capacityName.length > 50 ? view.capacityName.slice(0, 40) + '... capacity' : view.capacityName;
+  const heading = name.charAt(0).toUpperCase() + name.slice(1) + ' used';
+  const summary = `Monthly net, running balance and ${view.capacityName} used. ` + months.map((row) =>
+    `${MONTHS[row.month]}: net ${money(row.net)}, balance ${money(row.balance)}, capacity ${fmtPct1(row.capacityPct)}` +
+    (view.monthsOverCapacity.includes(row.month) ? ', over 100%' : '')).join('. ') + '.';
+
+  return '<figure class="seasonality-figure">' +
+    `<svg viewBox="0 0 360 242" role="img" aria-label="${escapeHtml(summary)}">` +
+    '<defs><pattern id="seasonalityHatch" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">' +
+    '<rect width="5" height="5" fill="var(--bad)"/><line x1="0" y1="0" x2="0" y2="5" stroke="var(--text)" stroke-width="2"/></pattern></defs>' +
+    text(2, 9, 'Net and balance', 'start') + scale + netBars + rule(zero) + balance +
+    text(2, 141, escapeHtml(heading), 'start') + capacityBars + rule(222) + rule(222 - height(100), 'stroke-dasharray="4 3"') +
+    text(left - 5, 225.5 - height(100), '100%') + text(left - 5, 225.5, '0%') +
+    months.map((row, i) => text(x(i), 236, MONTHS[row.month].slice(0, 3), 'middle')).join('') +
+    '</svg><figcaption class="smallprint">Bars: monthly net. Line: running balance. Capacity bars hatched and marked ! are over 100%. ' +
+    'The same figures are in the table below.</figcaption></figure>';
 }
 
 export function createUtilizationGauge(metrics: CalcResult, ranges: RangeResult | null = null) {

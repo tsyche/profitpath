@@ -434,7 +434,11 @@ export function initWorkspaceShell({ shared = false } = {}) {
   window.addEventListener('profitpath:pending-inputs', () => refreshWorkspace());
   window.addEventListener('profitpath:reveal-input', event => {
     const [body, id] = (event as CustomEvent<string>).detail.split(':');
-    if (['offeringsBody', 'rangesBody', 'marketBody', 'groupRunsBody', 'resourceTagBody'].includes(body)) {
+    if (body === 'seasonality') {
+      navigateWorkspace(parseWorkspaceView('results'));
+      const question = document.querySelector<HTMLDetailsElement>('#workspaceQuestion-season');
+      if (question) question.open = true;
+    } else if (['offeringsBody', 'rangesBody', 'marketBody', 'groupRunsBody', 'resourceTagBody'].includes(body)) {
       navigateWorkspace({ workspace: 'model', section: 'offerings', offeringId: id });
       document.querySelectorAll<HTMLDetailsElement>('#workspaceOfferingEditor details').forEach(details => { details.open = true; });
     } else {

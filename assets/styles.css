@@ -4629,6 +4629,16 @@ input[type="checkbox"] {
 #seasonalityBody { min-width: 0; }
 #seasonalityEditor { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 8px; }
 #seasonalityEditor select { min-width: 0; max-width: 100%; }
+.seasonality-months { flex-basis: 100%; min-width: 0; margin: 0; padding: 0; border: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 8px; }
+.seasonality-months legend { margin-bottom: 6px; padding: 0; }
+.seasonality-months > div { min-width: 0; }
+.seasonality-months label { display: block; font-size: 12px; }
+.seasonality-months input[aria-invalid="true"] { border-color: var(--bad); }
+.seasonality-months .pending-input-error { color: var(--bad); font-size: 12px; margin: 4px 0 0; }
+.seasonality-figure { margin: 12px 0 0; max-width: 480px; }
+.seasonality-figure svg { display: block; width: 100%; height: auto; }
+/* max-height only hides a collapsed body visually; visibility also takes its controls out of the Tab order */
+#seasonalityBody.collapsed { visibility: hidden; transition: max-height 0.25s ease-out, opacity 0.2s ease-out, margin 0.2s ease-out, visibility 0s 0.25s; }
 #seasonalityNotes ul { margin: 6px 0 0; padding-left: 18px; }
 .seasonality-summary { list-style: none; margin: 12px 0; padding: 0; line-height: 1.7; }
 .seasonality-warning { margin: 0 0 10px; padding: 8px 12px; border: 1px solid var(--warn); border-radius: 8px; }

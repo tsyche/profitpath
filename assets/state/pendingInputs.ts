@@ -19,7 +19,7 @@ export function clearPendingInputs(prefix = '') {
   changed();
 }
 
-function paint(input: HTMLInputElement | HTMLSelectElement, key: string) {
+export function paintPendingInput(input: HTMLInputElement | HTMLSelectElement, key = pendingInputKey(input)) {
   const error = pending.get(key);
   input.dataset.pendingKey = key;
   input.setAttribute('aria-invalid', String(Boolean(error)));
@@ -39,7 +39,8 @@ function paint(input: HTMLInputElement | HTMLSelectElement, key: string) {
 }
 
 export function validatePendingInput(input: HTMLInputElement | HTMLSelectElement, optional = false): boolean {
-  if (!usesWorkspaces() || input instanceof HTMLSelectElement || input.type === 'checkbox') return true;
+  // Month weights have their own last-valid handling, so they are checked in both layouts
+  if ((!usesWorkspaces() && !input.dataset.alwaysValidate) || input instanceof HTMLSelectElement || input.type === 'checkbox') return true;
   const key = pendingInputKey(input);
   if (!key) return true;
   input.setCustomValidity('');
@@ -55,7 +56,7 @@ export function validatePendingInput(input: HTMLInputElement | HTMLSelectElement
   }
   if (message) pending.set(key, { value, message });
   else pending.delete(key);
-  paint(input, key);
+  paintPendingInput(input, key);
   changed();
   return !message;
 }
@@ -67,7 +68,7 @@ export function restorePendingInputs(root: ParentNode = document) {
     if (!key) return;
     const invalid = pending.get(key);
     if (invalid) input.value = invalid.value;
-    if (invalid || input.dataset.pendingKey) paint(input, key);
+    if (invalid || input.dataset.pendingKey) paintPendingInput(input, key);
   });
 }
 

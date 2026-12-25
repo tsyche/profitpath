@@ -74,6 +74,7 @@ export function pushHistory(): void {
   undoStack.push(JSON.stringify(state));
   if (undoStack.length > MAX_HISTORY) undoStack.shift();
   redoStack.length = 0; // Clear redo on new action
+  clearHistoryField(); // a field edited before this action starts a new step
   updateUndoRedoButtons();
 }
 
@@ -91,6 +92,7 @@ export function clearHistoryField(): void {
 
 export function undo(): void {
   if (document.body.classList.contains('pp-readonly')) return;
+  clearHistoryField(); // the shortcut leaves focus in the field, so no blur will
   const incomplete = hasPendingInputs();
   clearPendingInputs();
   const prev = undoStack.pop();
@@ -108,6 +110,7 @@ export function undo(): void {
 
 export function redo(): void {
   if (document.body.classList.contains('pp-readonly')) return;
+  clearHistoryField(); // the shortcut leaves focus in the field, so no blur will
   clearPendingInputs();
   const next = redoStack.pop();
   if (next === undefined) return;

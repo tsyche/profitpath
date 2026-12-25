@@ -2,6 +2,7 @@ import { calc } from '../../src/calculations/index';
 import { sanitizeCostPerRun } from '../../src/calculations/groupRuns';
 import { escapeHtml } from '../services/miscService';
 import { validatePendingInput } from '../state/pendingInputs';
+import { clearHistoryField, pushHistoryOnce } from '../state/appState';
 
 /**
  * Group runs table (ROADMAP 24b). One row per group offering: the fixed cost of one run and the
@@ -12,13 +13,11 @@ type RunOffering = { name?: string; type?: string; seats?: number; costPerRun?: 
 
 interface RunsDeps {
   getState: () => { offerings: RunOffering[] };
-  pushHistory: () => void;
   /** Persist and recalculate Outputs after an edit. */
   refresh: () => void;
 }
 
 let deps: RunsDeps | null = null;
-let lastHistoryField: string | null = null;
 
 const $ = (sel: string) => document.querySelector<HTMLElement>(sel);
 
@@ -27,7 +26,7 @@ export function initGroupRunsPanel(d: RunsDeps): void {
   const body = $('#groupRunsBody');
   if (!body) return;
   body.addEventListener('input', onGroupRunInput);
-  body.addEventListener('blur', () => { lastHistoryField = null; }, true);
+  body.addEventListener('blur', clearHistoryField, true);
 }
 
 export function onGroupRunInput(e: Event): void {
@@ -37,11 +36,7 @@ export function onGroupRunInput(e: Event): void {
   const o = deps.getState().offerings[idx];
   if (!o) return;
   if (!validatePendingInput(el)) return;
-  const fieldKey = `run-${idx}`;
-  if (fieldKey !== lastHistoryField) {
-    deps.pushHistory();
-    lastHistoryField = fieldKey;
-  }
+  pushHistoryOnce(`run:${idx}`);
   o.costPerRun = sanitizeCostPerRun(el.value);
   deps.refresh();
 }

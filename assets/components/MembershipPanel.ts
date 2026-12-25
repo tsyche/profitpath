@@ -6,6 +6,7 @@ import type { MemberProfile, MembershipPlan, Resource } from '../../src/types';
 import { escapeHtml } from '../services/miscService';
 import { uuid } from '../utils/helpers';
 import { membershipFloor, membershipValueWarnings } from '../../src/calculations/membershipFloor';
+import { clearHistoryField, pushHistoryOnce } from '../state/appState';
 
 /**
  * Membership what-if panel (ROADMAP 24a). Editors for up to 3 plans and 3 member profiles,
@@ -35,7 +36,6 @@ interface PanelDeps {
 }
 
 let deps: PanelDeps | null = null;
-let lastHistoryField: string | null = null;
 /** Session-only target for the fee recommendation; blank (NaN) turns the line off. */
 let targetMarginPct = NaN;
 
@@ -239,11 +239,7 @@ function changed(structural: boolean): void {
   else renderMembershipResults();
 }
 
-function recordHistory(key: string): void {
-  if (key === lastHistoryField) return;
-  lastHistoryField = key;
-  deps?.pushHistory();
-}
+const recordHistory = (key: string) => pushHistoryOnce('membership:' + key);
 
 function onInput(e: Event): void {
   const el = e.target;
@@ -360,5 +356,5 @@ export function initMembershipPanel(d: PanelDeps): void {
   body.addEventListener('input', onInput);
   body.addEventListener('change', onChange);
   body.addEventListener('click', onClick);
-  body.addEventListener('blur', () => { lastHistoryField = null; }, true);
+  body.addEventListener('blur', clearHistoryField, true);
 }

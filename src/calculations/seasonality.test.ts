@@ -3,7 +3,7 @@ import { calc } from './index';
 import { setRangeCase, RANGE_CASES } from './rangeCase';
 import {
   MONTHS, SEASONALITY_PRESETS, flatSeasonality, isFlatSeasonality, monthlyView,
-  normalizeSeasonality, sanitizeSeasonality
+  normalizeSeasonality, sanitizeSeasonality, typedSeasonality
 } from './seasonality';
 
 // Expected values are worked out by hand from the slice criteria, not from the module's output.
@@ -258,5 +258,30 @@ describe('reconciliation with annual results', () => {
       weights[Math.floor(random() * 12)] = 1 + random() * 299;
       expectReconciled(state, weights);
     }
+  });
+});
+
+describe('typedSeasonality', () => {
+  it('keeps twelve typed zeros but otherwise follows the loading rules', () => {
+    expect(typedSeasonality(Array(12).fill(0))).toEqual(Array(12).fill(0));
+    expect(typedSeasonality([0, 0])).toEqual(flatSeasonality());
+    expect(typedSeasonality(undefined)).toEqual(flatSeasonality());
+    expect(typedSeasonality([400, -1, ...Array(10).fill(50)])).toEqual([300, 0, ...Array(10).fill(50)]);
+  });
+});
+
+describe('capacity name', () => {
+  it('follows a renamed resource even though no number changed', () => {
+    const state = (name: string) => ({
+      mode: 'current', fullTimeEmployees: 1, partTimeEmployees: 0, fullTimeEmployeePay: 60000, partTimeEmployeePay: 0,
+      monthlyCosts: 1000, processingFeePct: 0, processingFeePerTransaction: 0, transactionsPerMonth: 0, productiveUtilizationPct: 80,
+      offerings: [{ type: 'per-session', priceMonthly: 1000, sessionsPerYear: 12, hoursPerSession: 10, currentClients: 5, mixPct: 100, resource: 'room' }],
+      resources: [{ id: 'room', name, hoursPerWeek: 10, weeksPerYear: 30 }]
+    } as unknown as NonNullable<Parameters<typeof calc>[0]>);
+    const viewOf = (name: string) => monthlyView(state(name), calc(state(name)), flatSeasonality());
+    expect(viewOf('Old room').capacityName).toBe('Old room capacity');
+    const renamed = viewOf('Sauna');
+    expect(renamed.capacityName).toBe('Sauna capacity');
+    expect(renamed.months[0].pools.map((pool) => pool.name)).toContain('Sauna');
   });
 });
