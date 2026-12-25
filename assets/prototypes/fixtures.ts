@@ -9,7 +9,7 @@ export function fitnessFixture(): AppState {
     mode: 'forecast', lockMix: false, loadedTemplate: 'fitness', currency: 'USD',
     notes: 'Example data for product-flow review. Not a business forecast.',
     processingFeePct: 0, processingFeePerTransaction: 0, transactionsPerMonth: 0,
-    expenses: [], resources: [], membershipPlans: [], memberProfiles: [],
+    expenses: [], resources: [], membershipPlans: [], memberProfiles: [], seasonality: Array<number>(12).fill(100),
     offerings: config.offerings.map((offering, index) => ({
       ...offering, id: `fitness-${index}`, type: index === 1 ? 'group' : 'subscription'
     }))

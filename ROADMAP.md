@@ -57,11 +57,10 @@ Industry Benchmarks (item 10) stays out of the top 3: it is blocked on sourcing 
     - Remaining: industry benchmark comparisons, regional pricing data, success metric standards
     - Effort: ~4-6 hours (templates done; focus on benchmarking data)
 
-11. **Seasonal & Market Adjustments**
-    - Design drafted: [seasonal-adjustments plan](docs/plans/seasonal-adjustments.md). Display-only monthly lens (peak capacity, cash trough) over `calc()`; annual figures never change.
-    - Geographic pricing variations by region: recommended move into item 10 (needs sourced regional data); awaiting Tim's call.
-    - Acceptance: monthly results reconcile to the annual base and expose peak capacity/cash trough; regional pricing scope needs Tim's decision.
-    - Effort: ~4-5 hours
+11. **Seasonality**
+    - Shipped in the app: a panel with demand presets and a monthly profit, cash and capacity table ([design](docs/plans/seasonal-adjustments.md)). Annual figures never change.
+    - Remaining: typing each month's weight with a chart, then seasonal months in CSV, Excel, PDF, HTML and email exports.
+    - Effort: ~3 hours
 
 **Small-business cash decisions**
 

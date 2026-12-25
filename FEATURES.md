@@ -41,6 +41,11 @@ ProfitPath is a comprehensive profitability and capacity simulator for recurring
 
 ## Advanced Features
 
+### Seasonality
+- **Monthly view**: Pick Flat, Summer peak, Winter peak, Holiday or School year (editable starting points, not industry data) to see 12 months of revenue, costs, net, cash and capacity, with the peak month, lowest balance and opening cash needed ✅
+- **Display only**: Annual results never change. The pattern is saved with the scenario and travels in share links; Reset, templates and Start blank return to Flat ✅
+- **Assumptions**: Before tax, one January to December year. Payroll, overhead, loan payments and per-transaction fees are one twelfth a month; subscription revenue stays flat while its delivery work follows demand; one-time purchases count in January; months over 100% capacity keep their revenue and are flagged ✅
+
 ### Export & Reporting
 - **Multiple Formats**: CSV with detailed headers and units, Excel workbooks, printable PDF reports, and standalone HTML pages
 - **Report Conclusions**: PDF, HTML, and email include the selected case, annual results, scenario context and notes. Readable reports use per-month, per-session, or per-sale prices; CSV/Excel keep canonical monthly prices for model compatibility.

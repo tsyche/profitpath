@@ -1,6 +1,8 @@
 import type { AppState, CalcResult } from '../../src/types';
 import { calc } from '../../src/calculations/index';
 import { displayPrice, isOneTime, isPerSession } from '../../src/calculations/offeringPrice';
+import { flatSeasonality } from '../../src/calculations/seasonality';
+import { renderSeasonality } from './SeasonalityPanel';
 import { getRangeCase } from '../../src/calculations/rangeCase';
 import { calcRange } from '../../src/calculations/ranges';
 import { fmtMoney0, normalizeCurrency, taxBasisNote } from '../../src/calculations/currency';
@@ -73,6 +75,7 @@ function applyDefaults() {
   state.resources = [];
   state.membershipPlans = [];
   state.memberProfiles = [];
+  state.seasonality = flatSeasonality();
   state.productiveUtilizationPct = 80;
   state.targetUtilizationPct = 75;
   state.mode = 'forecast';
@@ -430,6 +433,7 @@ export function updateOutputs(metrics: CalcResult) {
     renderRangeBand();
     renderMembershipResults();
     renderGroupRunResults();
+    renderSeasonality(metrics);
     if (!$('#insightsBody')?.classList.contains('collapsed')) renderInsightsPanel();
     if (!$('#advisorBody')?.classList.contains('collapsed')) renderAdvisorPanel();
     scheduleReverseRefresh();

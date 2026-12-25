@@ -1,6 +1,7 @@
 import { INDUSTRY_TEMPLATES } from '../services/industryTemplates';
 import { loadIndustryTemplate, escapeHtml } from '../services/miscService';
 import { formatMoney0 } from '../../src/calculations/currency';
+import { flatSeasonality } from '../../src/calculations/seasonality';
 import { displayPrice } from '../../src/calculations/offeringPrice';
 import { clearPendingInputs, ensureValidInputs } from '../state/pendingInputs';
 import { persistState, pushHistory, state } from '../state/appState';
@@ -58,7 +59,7 @@ export function startBlankWorkspace(applied: (name: string) => void) {
         monthlyCosts: 0, processingFeePct: 0, processingFeePerTransaction: 0, transactionsPerMonth: 0,
         productiveUtilizationPct: 80, targetUtilizationPct: 75,
         offerings: [{ id: uuid(), name: 'Your first offering', type: 'subscription', priceMonthly: 0, sessionsPerYear: 12, hoursPerSession: 1, variableCostPerSession: 0, mixPct: 100, currentClients: 0 }],
-        expenses: [], resources: [], membershipPlans: [], memberProfiles: []
+        expenses: [], resources: [], membershipPlans: [], memberProfiles: [], seasonality: flatSeasonality()
       });
       applied('');
       persistState(); render(); completed();

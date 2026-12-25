@@ -865,6 +865,22 @@
         </div>
 
         <section id="analysisAnalyzePanel" class="output-tab-panel" role="tabpanel" aria-labelledby="analysisAnalyzeTab" tabindex="-1" hidden>
+        <!-- Seasonality panel (collapsible) -->
+        <div class="seasonality-wrapper advanced-feature" id="seasonalityWrapper">
+          <button id="seasonalityToggle" class="debug-toggle" aria-expanded="false" aria-controls="seasonalityBody"
+            title="Spread the year's demand over the months to see peak capacity and the low-cash month">▶
+            Seasonality</button>
+          <div id="seasonalityBody" class="debug-body collapsed" aria-hidden="true">
+            <p class="smallprint">Moves the year's demand between months. Annual results do not change.</p>
+            <div id="seasonalityEditor">
+              <label for="seasonalityPreset">Demand pattern</label>
+              <select id="seasonalityPreset"></select>
+            </div>
+            <div id="seasonalityNotes"></div>
+            <div id="seasonalityResults"></div>
+          </div>
+        </div>
+
         <!-- Sensitivity Analysis panel (collapsible) -->
         <div class="sensitivity-wrapper advanced-feature">
           <button id="sensitivityToggle" class="debug-toggle" aria-expanded="false" aria-controls="sensitivityBody"

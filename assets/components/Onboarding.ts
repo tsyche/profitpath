@@ -1,3 +1,4 @@
+import { flatSeasonality } from '../../src/calculations/seasonality';
 import type { AppOffering, AppState, Offering } from '../../src/types';
 import { INDUSTRY_TEMPLATES } from '../services/industryTemplates';
 import { initializeProgressiveDisclosure } from '../utils/progressiveDisclosure';
@@ -281,6 +282,7 @@ function loadOnboardingIndustryTemplate(industryId: string) {
     state.resources = [];
   state.membershipPlans = [];
   state.memberProfiles = [];
+  state.seasonality = flatSeasonality();
     state.productiveUtilizationPct = config.productiveUtilizationPct || 80;
     state.targetUtilizationPct = config.targetUtilizationPct || 85;
 

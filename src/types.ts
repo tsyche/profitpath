@@ -182,6 +182,8 @@ export interface CalcState {
   /** Membership what-if inputs; display only, calc() never reads them. */
   membershipPlans?: MembershipPlan[];
   memberProfiles?: MemberProfile[];
+  /** 12 raw monthly demand weights, January first; see src/calculations/seasonality.ts. */
+  seasonality?: number[];
   lockMix?: boolean;
   loadedTemplate?: string | null;
   notes?: string;
@@ -438,4 +440,5 @@ export interface SanitizedScenarioState extends CalcState {
   resources: Resource[];
   membershipPlans: MembershipPlan[];
   memberProfiles: MemberProfile[];
+  seasonality: number[];
 }

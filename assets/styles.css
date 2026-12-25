@@ -4625,6 +4625,20 @@ input[type="checkbox"] {
   /* Will be hidden by JavaScript based on user level */
 }
 
+/* Seasonality panel: a real table that scrolls sideways inside its own box */
+#seasonalityBody { min-width: 0; }
+#seasonalityEditor { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 8px; }
+#seasonalityEditor select { min-width: 0; max-width: 100%; }
+#seasonalityNotes ul { margin: 6px 0 0; padding-left: 18px; }
+.seasonality-summary { list-style: none; margin: 12px 0; padding: 0; line-height: 1.7; }
+.seasonality-warning { margin: 0 0 10px; padding: 8px 12px; border: 1px solid var(--warn); border-radius: 8px; }
+.seasonality-scroll { overflow-x: auto; max-width: 100%; border: 1px solid var(--border); border-radius: 8px; }
+.seasonality-table { width: 100%; border-collapse: collapse; font-size: 12px; white-space: nowrap; }
+.seasonality-table :is(th, td) { padding: 6px 10px; border-bottom: 1px solid var(--border); text-align: right; }
+.seasonality-table :is(th, td):first-child { text-align: left; }
+.seasonality-table thead th { color: var(--muted); }
+.seasonality-over { font-weight: 700; text-decoration: underline; }
+
 /* Toast Notification Styles */
 .toast {
   position: fixed;

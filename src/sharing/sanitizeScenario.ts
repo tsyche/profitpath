@@ -8,6 +8,7 @@ import { sanitizeExpenses } from '../calculations/expenses';
 import { sanitizeCostPerRun } from '../calculations/groupRuns';
 import { sanitizeResources } from '../calculations/resources';
 import { sanitizePlans, sanitizeProfiles, pruneMembership } from '../calculations/membership';
+import { sanitizeSeasonality } from '../calculations/seasonality';
 import { normalizeCurrency } from '../calculations/currency';
 
 // Utility function to clamp values between min and max
@@ -85,7 +86,8 @@ export function sanitizeScenarioState(data: Record<string, unknown>): import('..
     expenses: sanitizeExpenses(data.expenses, uuid),
     resources,
     membershipPlans: membership.plans,
-    memberProfiles: membership.profiles
+    memberProfiles: membership.profiles,
+    seasonality: sanitizeSeasonality(data.seasonality)
   };
 }
 

@@ -1,3 +1,4 @@
+import { flatSeasonality } from '../../src/calculations/seasonality';
 import { sanitizeScenarioState } from '../../src/sharing/sanitizeScenario';
 export { sanitizeScenarioState } from '../../src/sharing/sanitizeScenario';
 // Miscellaneous Helpers and UI Logic
@@ -727,6 +728,7 @@ export function loadIndustryTemplate(templateId: string) {
     window.state.resources = [];
     window.state.membershipPlans = [];
     window.state.memberProfiles = [];
+    window.state.seasonality = flatSeasonality();
     window.state.productiveUtilizationPct = config.productiveUtilizationPct;
     window.state.targetUtilizationPct = config.targetUtilizationPct;
 

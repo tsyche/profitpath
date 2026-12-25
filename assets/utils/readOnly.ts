@@ -1,7 +1,7 @@
 /** Lock financial controls with native semantics, including controls rebuilt during rendering. */
 export function applyReadOnlyControls() {
   if (!document.body.classList.contains('pp-readonly')) return;
-  const selector = '#controls input, #controls select, #controls textarea, #controls button, #membershipEditor input, #membershipEditor select, #membershipEditor button, #modeBadgeBtn, #undoBtn, #redoBtn';
+  const selector = '#controls input, #controls select, #controls textarea, #controls button, #membershipEditor input, #membershipEditor select, #membershipEditor button, #seasonalityEditor select, #modeBadgeBtn, #undoBtn, #redoBtn';
   document.querySelectorAll<HTMLInputElement | HTMLSelectElement | HTMLButtonElement | HTMLTextAreaElement>(selector).forEach(control => {
     control.dataset.readonlyWasDisabled ??= String(control.disabled);
     control.disabled = true;

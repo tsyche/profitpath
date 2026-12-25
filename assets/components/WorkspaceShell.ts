@@ -1,3 +1,4 @@
+import { withoutFlatSeasonality } from '../../src/calculations/seasonality';
 import type { CalcResult } from '../../src/types';
 import { calc } from '../../src/calculations/index';
 import { fmtMoney0 } from '../../src/calculations/currency';
@@ -48,7 +49,7 @@ function moveField(id: string, destination: string) {
 }
 function normalizedSnapshot(value: unknown): string {
   // Saving a named scenario clears only its example attribution.
-  return JSON.stringify({ ...(value as Record<string, unknown>), loadedTemplate: null });
+  return JSON.stringify(withoutFlatSeasonality({ ...(value as Record<string, unknown>), loadedTemplate: null }));
 }
 function scenarios() { try { return getAllScenarios(); } catch { return []; } }
 function announce(message: string) { const status = $('#workspaceAnnouncement'); if (status) status.textContent = message; }

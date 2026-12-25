@@ -1,5 +1,6 @@
 import { encodeScenarioBundle as encodeBundle, decodeScenarioBundle, type BundleEntry } from '../../src/sharing/scenarioBundle';
 export { decodeScenarioBundle } from '../../src/sharing/scenarioBundle';
+import { withoutFlatSeasonality } from '../../src/calculations/seasonality';
 import type { Scenario } from '../../src/types';
 import { createModal } from '../components/Modal';
 import { uuid } from '../utils/helpers';
@@ -26,8 +27,10 @@ const baseName = (name: string) => name.replace(/ \(imported \d+\)$/, '').toLowe
 export function importScenarioBundle(entries: BundleEntry[]): { imported: number; skipped: number } {
   const existing = getAllScenarios();
   const names = new Set(existing.map(s => s.name.toLowerCase()));
-  const saved = new Set(existing.map(s => baseName(s.name) + '\n' + JSON.stringify(s.state)));
-  const fresh = entries.filter(item => !saved.has(baseName(item.name) + '\n' + JSON.stringify(item.state)));
+  // Scenarios saved before seasonality existed have no field; a flat profile means the same
+  const identity = (name: string, state: unknown) => baseName(name) + '\n' + JSON.stringify(withoutFlatSeasonality(state));
+  const saved = new Set(existing.map(s => identity(s.name, s.state)));
+  const fresh = entries.filter(item => !saved.has(identity(item.name, item.state)));
   const now = new Date();
   const imported: Scenario[] = fresh.map(item => ({
     id: uuid(),

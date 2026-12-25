@@ -242,7 +242,7 @@ describe('Fuzz: sanitizeScenarioState', () => {
         'fullTimeEmployeePay', 'partTimeEmployeePay', 'monthlyCosts', 'processingFeePct',
         'processingFeePerTransaction', 'transactionsPerMonth',
         'productiveUtilizationPct', 'targetUtilizationPct', 'lockMix', 'loadedTemplate',
-        'notes', 'currency', 'expenses', 'resources', 'membershipPlans', 'memberProfiles'
+        'notes', 'currency', 'expenses', 'resources', 'membershipPlans', 'memberProfiles', 'seasonality'
       ]);
       for (const key of Object.keys(result)) {
         expect(allowed.has(key), `unexpected key ${key} at iteration=${i}`).toBe(true);

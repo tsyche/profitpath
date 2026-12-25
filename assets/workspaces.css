@@ -185,3 +185,7 @@ html:has(body.workspace-layout) { scroll-padding-bottom: 110px; }
 @media (max-width: 760px) { html:has(body.workspace-layout) { scroll-padding-bottom: 170px; } }
 #workspaceOfferingEditor { scroll-margin-top: 72px; }
 @media (min-width: 761px) { .workspace-layout #scenarioNotes { min-height: 140px; } }
+/* A wide table inside an answer scrolls in its own box instead of stretching the grid column */
+.workspace-layout .workspace-question { min-width: 0; }
+/* Firefox reports animations inside a closed question as running forever */
+.workspace-layout .workspace-question:not([open]) :is(.kpi-flash, .kpi-count-up) { animation: none; }

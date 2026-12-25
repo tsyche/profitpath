@@ -1,4 +1,5 @@
 import * as businessLogic from '../services/businessLogic';
+import { flatSeasonality } from '../../src/calculations/seasonality';
 import type { AppState } from '../../src/types';
 import { clearPendingInputs, hasPendingInputs } from './pendingInputs';
 
@@ -19,6 +20,7 @@ export const state: AppState = {
   resources: [], // extra capacity pools (booth, room) offerings can be tagged with
   membershipPlans: [], // membership what-if inputs (display only, never feed calc)
   memberProfiles: [],
+  seasonality: flatSeasonality(), // monthly demand weights (display only, never feed calc)
   productiveUtilizationPct: 80, // percent of hours available for service delivery
   targetUtilizationPct: 75, // forecasting target
   lockMix: false, // forecasting-only: keep Mix % totals at 100 by adjusting other offerings

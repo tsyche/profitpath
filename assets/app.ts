@@ -1,6 +1,7 @@
 import { calc } from '../src/calculations/index';
 import { initGroupRunsPanel, renderGroupRunsTable } from './components/GroupRunsPanel';
 import { initMembershipPanel, renderMembershipPanel } from './components/MembershipPanel';
+import { initSeasonalityPanel } from './components/SeasonalityPanel';
 import { errStack } from './utils/helpers';
 import { openScenarioModal, renderScenariosList } from './components/UIHelpers';
 import { bindCsvImport, initScenarioComparison, setSharedComparisonScenarios, showScenarioComparisonDiff } from './components/ScenarioComparison';
@@ -238,6 +239,8 @@ try {
   initInsightsPanel();
   initMembershipSection();
   initGroupRunsSection();
+  initSeasonalityPanel();
+  bindPanelToggle('#seasonalityToggle', '#seasonalityBody');
   initReversePanel();
   initAdvancedChartsPanel();
   initWhatIfWizard();

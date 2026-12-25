@@ -36,6 +36,7 @@ Navigation and incomplete input text stay outside financial state and undo histo
   - Advanced charts (heat map, radar, funnel): OFF
   - Capacity resources (booth, room pools): OFF
   - Membership What-If, Group runs: OFF
+  - Seasonality: OFF
   - Ranges & confidence, Market position: OFF
   - Debug panel: OFF
   - Performance metrics: OFF
@@ -51,6 +52,7 @@ Navigation and incomplete input text stay outside financial state and undo histo
   - Insights & What-Ifs, What Would It Take?: ON
   - Capacity resources (booth, room pools): ON
   - Membership What-If, Group runs: ON
+  - Seasonality: ON
   - Ranges & confidence, Market position: ON
   - Advanced charts (heat map, radar, funnel): OFF
   - Debug panel: OFF
@@ -67,6 +69,7 @@ Navigation and incomplete input text stay outside financial state and undo histo
   - Insights & What-Ifs, What Would It Take?: ON
   - Capacity resources (booth, room pools): ON
   - Membership What-If, Group runs: ON
+  - Seasonality: ON
   - Ranges & confidence, Market position: ON
   - Advanced charts (heat map, radar, funnel): ON
   - Debug panel: ON
@@ -95,6 +98,7 @@ The app hides/shows elements by toggling display on selectors tied to feature ke
 - `.insights-wrapper` — collapsible insights and what-if estimates panel (`showInsights`)
 - `.reverse-calculator-wrapper` — collapsible "What Would It Take?" panel (`showReverseCalculator`)
 - `.membership-wrapper` — collapsible Membership What-If panel (`.advanced-feature`, so intermediate and up)
+- `.seasonality-wrapper` — collapsible Seasonality panel (`.advanced-feature`, so intermediate and up in Classic; every level in Workspaces)
 - `#groupRunsSection` — collapsible Group runs table: fixed cost per run and break-even fill (`.advanced-feature`, so intermediate and up)
 - `.advanced-charts-wrapper` — collapsible advanced charts panel (heat map, radar, funnel)
 - The "What if?" wizard (`#whatIfModal`, header and drawer) is not gated: it is available at every level.

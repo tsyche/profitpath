@@ -7,6 +7,7 @@ const questions = [
   ['money', 'Where does the money go?'],
   ['services', 'Which services contribute most?'],
   ['capacity', 'What limits growth?'],
+  ['season', 'How does the year look month by month?'],
   ['income', 'What would reach my income target?'],
   ['customers', 'How do customer plans work?'],
   ['explore', 'Explore price and capacity assumptions']
@@ -45,6 +46,7 @@ export function initWorkspaceResults() {
   move('.capacity', '#workspaceAnswer-capacity');
   moveKpi('kpiServiceHours', '#workspaceAnswer-capacity');
   $('#workspaceAnswer-capacity')!.insertAdjacentHTML('beforeend', '<p><a data-model-link="capacity">Review people, rooms, and equipment</a></p>');
+  move('.seasonality-wrapper', '#workspaceAnswer-season');
   move('.reverse-calculator-wrapper', '#workspaceAnswer-income');
   move('.insights-wrapper', '#workspaceAnswer-income');
   move('.advisor-wrapper', '#workspaceAnswer-income');

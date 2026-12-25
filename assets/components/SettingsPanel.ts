@@ -242,6 +242,7 @@ function updateUIForSettings() {
     { selector: '.reverse-calculator-wrapper', setting: 'showReverseCalculator' },
     { selector: '.advanced-charts-wrapper', setting: 'showAdvancedCharts' },
     { selector: '.membership-wrapper', setting: 'showAdvancedCalculations' },
+    { selector: '.seasonality-wrapper', setting: 'showAdvancedCalculations' },
     { selector: '.customer-analytics-wrapper', setting: 'showAdvancedCalculations' }
   ];
 
