@@ -6,11 +6,11 @@ See [README.md](README.md) for setup and development instructions. Shipped work 
 
 ---
 
-## Recommended Next 3
+## Recommended Next
 
-1. **Workspace tour repair** (item 42): address the known misplaced guidance before adding more onboarding.
-2. **Finish device/human acceptance** (item 40): native share/print/mail and participant comprehension remain open. Workspaces is already the new-device default.
-3. **CI worker benchmark** (item 43): measure whether two browser workers reliably reduce runner time.
+1. **Finish device/human acceptance** (item 40): participant comprehension remains open. Workspaces is already the new-device default.
+2. **CI worker benchmark** (item 43): the local benchmark is done; confirm two workers with three CI runs.
+3. **Mobile density** (item 46): implement design A, the flat list.
 
 ### Bundle status
 
@@ -30,18 +30,23 @@ Industry Benchmarks (item 10) stays out of the top 3: it is blocked on sourcing 
     - 2026-12-05: 26 Dependabot alerts were fixed with overrides for minimatch (^11.0.10), tar (^8.0.2), cross-spawn (^7.1.1), glob (^14.0.6) and terser (^5.51.3). tar is a major bump under `@capacitor/cli`, so smoke-test `extractTemplate` on `assets/*.tar.gz` whenever it changes.
     - 2026-12-15: removed the uuid, undici, cross-spawn, glob and terser overrides; no resolved version moved, and `npm ci`, audit, lint, typecheck and unit tests pass (e2e not run). Only minimatch and tar remain.
     - Wait for ESLint/config-array, typescript-eslint and the other parents to request patched versions themselves. Retain each override while their declared ranges still select vulnerable versions.
+    - 2026-12-25: `npm audit` reports two new findings, both with an in-range `npm audit fix`: parse5 (high, [GHSA-wp8c-jm64-5g84](https://github.com/advisories/GHSA-wp8c-jm64-5g84)) and semver (moderate, [GHSA-rfgr-cjwv-66j6](https://github.com/advisories/GHSA-rfgr-cjwv-66j6)).
     - Acceptance: remove an override only when a fresh lockfile install, full audit, lint, typecheck and unit tests pass without it.
     - Effort: ~30 minutes once upstream ranges support the patched dependency.
 
-42. **Workspace tour repair**
-    - Stop the Classic guided tour from targeting hidden controls in Workspaces, then define guidance for Model / Results / Compare.
-    - Acceptance: Classic guidance remains usable; Workspaces cannot launch the misplaced Classic cards; new guidance targets visible controls and supports keyboard dismissal without leaving scrolling locked.
-    - Effort: ~2-4 hours.
+42f. **Workspaces tour follow-ups** *(remaining from shipped 42, 2026-12-19)*
+    - Add the tour to the participant comprehension session in item 40 so real first-time users validate the wording.
+    - Minor tour defects that predate the phone check (QA, 2026-12-23): Escape is ignored while a step is scrolling into place; the app menu stays tappable during the tour; desktop cards overlap large targets on several steps, and step 1 highlights the whole page; at 761-767px wide the step 2 card covers the empty lower part of the sidebar highlight.
+    - Effort: ~1-2 hours for the minor defects; comprehension depends on item 40.
 
 43. **CI worker benchmark**
     - Compare the full release browser suite with one and two workers to reduce CI duration and runner minutes.
     - Acceptance: record duration, failures and retries under comparable conditions; retain two workers only if reliability is preserved and runtime materially improves.
-    - Effort: ~1-2 hours, including runner time.
+    - Local benchmark (2026-12-23, `f3a8ff3`, 690 tests, `CI=1`, one retry): one worker took 45.3 min; two workers took 27.7 and 26.2 min. All three runs had 686 passed, 4 skipped, and no failures or retries. The Mac was under other load and is arm64, so trust the ratio, not the absolute times.
+    - CI baseline with one worker: median 38.7 min for the test step over 19 runs (32.9-43.6). Two workers should take about 22-24 min (inferred). The repository is public, so runner minutes are free; the gain is waiting time.
+    - Remaining: set CI workers to 2 in `playwright.config.ts` and run the Tests workflow three times on that commit. Keep two workers if all three pass with no flaky tests and a test step well below 33 min. Watch `workspace-results.spec.ts:264` in Firefox: it reached 24 s of its 30 s timeout with two workers.
+    - 🧑 needs-human: Tim approved the CI runs on 2026-12-23 but is holding all pushes; wait for him to lift the hold.
+    - Effort: one-line change plus about 75 minutes of CI time.
 
 44. **Fix native local e2e failures** *(found 2026-12-05 during the Dependabot override run)*
     - Native Playwright Firefox doesn't launch on the primary Mac ("Could not find profile folder"), failing 323 tests. `just test-e2e-container --project=firefox` passes (319 passed, 4 skipped), so it's a local launch issue, not an app bug.
@@ -73,14 +78,17 @@ Industry Benchmarks (item 10) stays out of the top 3: it is blocked on sourcing 
 
 **Layout & Information Architecture** *(new category — Tim independently flagged this as "getting very busy on a single scrollable page view," agreed with while building the Sound Stage scenario)*
 
-46. **Mobile UX density research and alternative-design spike** *(requested 2026-11-11; deferred)*
+46. **Mobile UX density research and alternative-design spike** *(requested 2026-11-11; research and prototypes done 2026-12-23)*
     - Feedback: the improved comparison is much clearer, but mobile still feels too spacious and cumbersome across the app. There is too much information for the available screen area; excessive spacing, large elements and default-looking radio/selection controls add friction.
     - Scope: mobile only, across Model, Results, Compare and dialogs. Preserve the accepted desktop/web comparison and layout; its information density is manageable for users willing to read and learn.
     - Research: use the relevant UX/UI skills and study how data-rich finance, analytics, spreadsheet and planning apps handle small screens. Collect annotated examples with sources and explain which patterns fit ProfitPath.
     - Spike alternatives: compare a modest spacing/control-density polish with stronger grouping, progressive disclosure and task-focused mobile views. Consider better-styled selection controls; do not assume shrinking every element or font is the answer.
     - Acceptance: present 2–3 mobile prototypes with tradeoffs and representative data-heavy journeys. Keep scenario identity and compared values obvious, preserve readable text, accessible touch targets, keyboard/screen-reader support and exports, and demonstrate unchanged desktop layouts.
     - Gate: research/prototypes first; Tim chooses an approach before implementation. No UI changes as part of recording this item.
-    - Effort: ~4–6 hours for research and prototypes; estimate implementation after review.
+    - Done (2026-12-23): [study](docs/research/mobile-density.md) and three clickable prototypes: [A flat list](docs/plans/prototypes/mobile-A.html), [B grouped](docs/plans/prototypes/mobile-B.html), [C task views](docs/plans/prototypes/mobile-C.html). QA remeasured all three and accepted. The study recommends A.
+    - Decision (Tim, 2026-12-23): build A, the flat list.
+    - Remaining: implement A. Find a place for the app menu, theme and help controls, which no prototype shows; keep the totals and navigation usable on 320px phones; keep every export path; and check real zoom, Firefox, a screen reader and a phone.
+    - Effort: 2–4 days (unverified estimate).
 
 40. **Post-redesign device/human acceptance**
     - Effort: ~2-4 hours of coordinated acceptance; fixes estimated after findings.
@@ -89,8 +97,8 @@ Industry Benchmarks (item 10) stays out of the top 3: it is blocked on sourcing 
     - Android emulator checks passed on 2026-10-29: release APK 0.8.63-beta, Pixel 8 / Android 35, install/launch, remembered Workspaces choice, rename with the native keyboard visible, save/alternative, mode switching, Results, decision workbench, reload persistence and portrait/landscape. Offline reload/edit/save/reload passed with Wi-Fi and cellular data disabled; an external connectivity probe succeeded before disconnection and failed during it. WebView `navigator.onLine` remained true, so it is not the offline oracle.
     - Android emulator (Pixel 8 / Android 35) read-only reload, editable copy, path-traversal rejection, CSV/Excel/HTML share chooser with real file bytes, and native print preview passed on 2026-10-30 via `tests/android/native-export.ts` (disposable `.acceptance` APK; see the script header). Repeat affected journeys if findings require code changes.
     - Physical-device checks (real touch and software keyboard, core flow, Results, alternative/Compare, reload/Back, orientation, invalid input) passed on build 0.8.64-beta, reported by Tim on 2026-10-30; no findings.
-    - Open finding (2026-10-30): on 0.8.64-beta, Share/export options did nothing on the device. Build 0.8.64 predates the native Android export (`ExportPlugin`, pushed afterward), so the blob download has no handler in the WebView. Reinstall the build after 0.8.64 and re-test share/print/mail; close this once confirmed. A nested body scroller (`html, body { overflow-x: hidden }`) was fixed with a regression test.
-    - TalkBack/VoiceOver pass reported by Tim on 2026-10-30 with no findings. 🧑 needs-human: native print/mail-app handoff, and participant task times/comprehension with a re-score against the recorded baseline. Emulator checks supplement physical-device and human observations; they do not establish them.
+    - Open finding (2026-10-30): on 0.8.64-beta, Share/export options did nothing on the device. Build 0.8.64 predates the native Android export (`ExportPlugin`, pushed afterward), so the blob download has no handler in the WebView. Tim reported on 2026-12-23 that he believes share and print/mail now work on the device; the build number and per-format results were not recorded. A nested body scroller (`html, body { overflow-x: hidden }`) was fixed with a regression test.
+    - TalkBack/VoiceOver pass reported by Tim on 2026-10-30 with no findings. 🧑 needs-human: participant task times/comprehension with a re-score against the recorded baseline. Emulator checks supplement physical-device and human observations; they do not establish them.
     - Record findings and fix any blocked journey. Repeat affected release gates if code changes. Tim set Workspaces as the new-device default on 2026-10-30 (before the remaining human checks); Classic stays available via the Settings toggle and `?layout=legacy`. Retirement of Classic remains a later decision.
 
 **Business Model Fidelity** *(new category — found trialing a real hybrid subscription+hourly business, The Sound Stage, a voice/acting/recording studio)*
@@ -106,6 +114,26 @@ Industry Benchmarks (item 10) stays out of the top 3: it is blocked on sourcing 
     - The seasonality panel charts the year's busiest pool and lists every pool's monthly use in its table. Add a per-pool monthly chart only if real use asks for it.
     - 🧑 needs-human: real use must show that the table and single-pool chart are not enough.
     - Effort: scope after a request.
+
+11g. **Seasonality follow-ups** *(known gaps from shipped 11, 2026-12-25)*
+    - Email: seasonal `mailto:` links run about 2,800-3,400 characters and the monthly block comes last, so a mail client that cuts long links could drop the summary and the over-capacity warning. Not tried in a real mail client.
+    - Undo: a CSV import adds no undo step, so Undo does not restore the profile or model it replaced (older than item 11).
+    - Import: CSVs re-saved by a spreadsheet with padded trailing commas fail with "CSV must contain at least 1 offering"; Import stays enabled on read-only links and replaces the model (both older than item 11).
+    - Hidden invalid month: a bad month typed in Classic and then hidden by switching to Beginner blocks the first save or export with no message; the second try works.
+    - Twelve zeros reload as Flat, so the "at least one month" message disappears.
+    - Flat profiles, and models with no offerings, still name a peak month.
+    - At 375px: chart labels are about 8px, the invalid-month message wraps narrowly, the monthly table needs a sideways swipe (long resource names make it wider), and the downloaded HTML report scrolls sideways because of the older offerings table.
+    - Chart: the "100%" and "0%" labels may collide when a month is far over capacity (from the code, not rendered).
+    - Keyboard: the preset select can be reached by Tab while the panel is collapsed.
+    - Rounded quarters in the financial report can differ from the full year by about $1.
+    - Tests: nothing covers the `withoutFlatSeasonality` call in `WorkspaceShell.ts`, which keeps older saved scenarios matching.
+    - Not checked: the workbook in real Excel, native print dialogs, the Android share handoff and a screen reader.
+    - Effort: ~4-6 hours; start with undo, email length and the hidden invalid month.
+
+11h. **Design-review suite failures** *(found 2026-12-24 during item 11)*
+    - `tests/design/baseline.spec.ts` had 12 failures. They are not proven to predate item 11, and CI does not run the suite.
+    - Acceptance: compare against v0.8.84-beta, then fix the regressions or refresh the baseline.
+    - Effort: ~1-2 hours.
 
 45f. **Live driver follow-ups (conditional)** *(remaining follow-up from shipped 45)*
     - The decision workbench driver slider (ROADMAP 45, shipped 2026-11-10) is display-only and single-driver. Two parked next steps from its original out-of-scope line: multi-driver sliders (the price × utilization heat map already covers two drivers) and saving slider positions in decision links.
@@ -184,7 +212,7 @@ Privacy-first freemium model planned post-launch. The app remains free until dem
 
 ## Status & Notes
 
-- **Current status**: 866 unit tests across 80 files (865 passing, one existing skip), 646 release Playwright cases across 52 files on Chromium + Firefox, plus four production zoom/PDF cases, four production offline cases, and 30 separate design-review cases; axe a11y scans included. Classic and Workspaces remain available during item 25 acceptance. July 2026: client mix optimizer, advanced chart types (heat map/radar/funnel), KPI visual polish, animated counters, GoatCounter analytics + APK release pipeline hardened, scroll-lock reference-counting leaks fixed. October 2026: bug sweep, per-scenario currency, expenses, ranges, offering types, and the Insights and Reverse Calculator panels (see the [shipped ledger](docs/ledger/ROADMAP_SHIPPED.md)).
+- **Current status**: 983 unit tests across 86 files (982 passing, one existing skip), 852 release Playwright cases across 54 files on Chromium + Firefox, plus four production zoom/PDF cases, four production offline cases, and 30 separate design-review cases; axe a11y scans included. Classic and Workspaces remain available during item 25 acceptance. July 2026: client mix optimizer, advanced chart types (heat map/radar/funnel), KPI visual polish, animated counters, GoatCounter analytics + APK release pipeline hardened, scroll-lock reference-counting leaks fixed. October 2026: bug sweep, per-scenario currency, expenses, ranges, offering types, and the Insights and Reverse Calculator panels (see the [shipped ledger](docs/ledger/ROADMAP_SHIPPED.md)).
 - **Foundation history**: see the [shipped ledger](docs/ledger/ROADMAP_SHIPPED.md); completed work is indexed there.
 - **Latest milestones** (July 2026):
   - Client Mix Optimizer: grid-search + hill-climbing mix suggestions, fully wired panel
@@ -193,7 +221,7 @@ Privacy-first freemium model planned post-launch. The app remains free until dem
   - Animated KPI Counters shipped; AI Insights Engine & Reverse Calculator rebuilt on `calc()` and wired into two panels (October 2026)
   - GoatCounter analytics + APK release pipeline hardened: build-time platform stamping (web vs APK), real `versionCode`/`versionName` on every build, auto-generated release notes
   - Scroll lock reference-counting leaks fixed across 3 sites (modal double-open, analytics↔advanced dashboard transition); dead logo link fixed
-- **Next priorities**: see Recommended Next 3 above.
+- **Next priorities**: see Recommended Next above.
 - **Strategic positioning**: prioritize concrete modeling gaps over backend expansion. Workspaces is the default; item 40 owns remaining acceptance. Android ships today; iOS/toolchain alignment remains in item 13.
 - **Known debt**: CLI 8.6 and core/platform 5.7 remain mismatched; item 13 owns alignment. `npm audit --omit=dev` reported zero vulnerabilities on 2026-11-10; that check does not establish the security status of development dependencies.
 - **Blocked major bumps** (ignored in `.github/dependabot.yml`; 2026-09-25): vitest/@vitest/ui 5 fails 11 unit tests; jsdom 30 and jest-dom 7 untried; typescript 7 is blocked because typescript-eslint peers `typescript <6.1.0` (project is on 6.0.3; recheck when typescript-eslint supports 7). Also note `@capacitor/cli` is ^8 while `@capacitor/core` and the platform packages are ^5 — a pre-existing mismatch to resolve with the Capacitor upgrade. Remove each ignore once fixed.
@@ -211,7 +239,7 @@ This section tracks common feature requests, friction points, and competitive ga
 
 **How to use**: Update this list after customer conversations, support tickets, or user interviews. Use to validate roadmap priorities and surface unexpected user needs.
 
-### Test Coverage Status (October 2026)
-- **866 unit tests** across 80 files (865 passing, one existing skip), plus **646 release Playwright cases** across 52 files on Chromium + Firefox; four production zoom/PDF cases, four production offline cases, and 30 separate design-review cases. Lint, strict typecheck, and production build pass. The 2026-10-29 full release run used no retries; the design-review suite remains separate historical evidence.
+### Test Coverage Status (December 2026)
+- **983 unit tests** across 86 files (982 passing, one existing skip), plus **852 release Playwright cases** across 54 files on Chromium + Firefox; four production zoom/PDF cases, four production offline cases, and 30 separate design-review cases. Lint, strict typecheck, and production build pass. The 2026-10-29 full release run used no retries; the design-review suite remains separate historical evidence.
 - Key areas: calculation engine and fuzz tests, scenarios, feature gating, export/import, scroll lock, mobile layout, tooltips, security (XSS, CSV injection), performance, optimizer and advanced charts, axe a11y at every experience level in both themes
 - Detail lives in [CLAUDE.md](CLAUDE.md#testing-strategy)

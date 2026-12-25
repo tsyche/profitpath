@@ -8,6 +8,7 @@ import { updateSetting } from '../services/miscService';
 import { setTooltipsEnabled } from '../utils/tooltipManager';
 import { createModal } from './Modal';
 import { usesWorkspaces } from '../../src/ui/workspaceNavigation';
+import { navigateWorkspace } from './WorkspaceShell';
 import { applyReadOnlyControls } from '../utils/readOnly';
 
 /** Welcome dialog, industry picker, guided tour, help menu and contextual tooltips. */
@@ -50,6 +51,29 @@ const _initializeOnboarding = () => {
 
   // Initialize progressive disclosure
   initializeProgressiveDisclosure();
+
+  // Auto-start Classic tour if hash indicates it (cross-layout navigation)
+  if (window.location.hash === '#tour=classic' && !usesWorkspaces()) {
+    window.location.hash = '';
+    setTimeout(() => {
+      startGuidedTour('classic');
+    }, 500);
+  }
+
+  // Auto-start Workspaces tour if hash indicates it (cross-layout navigation)
+  if (window.location.hash === '#tour=workspaces' && usesWorkspaces()) {
+    window.location.hash = '';
+    setTimeout(() => {
+      startGuidedTour('workspaces');
+    }, 500);
+  }
+
+  // Listen for layout changes during active tour
+  window.addEventListener('storage', (e) => {
+    if (e.key === 'profitpath-layout' && tourActive) {
+      exitTour();
+    }
+  });
 };
 
 /** Start onboarding once the DOM is ready. */
@@ -73,6 +97,7 @@ function _preventTourScroll(e: Event) {
 function _trapTourKeys(e: KeyboardEvent) {
   // Prevent keyboard scrolling keys while tour active
   const blocked = ['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End', ' '];
+  if (e.key === ' ' && isPhoneWorkspaceTour() && e.target instanceof HTMLButtonElement && e.target.closest('.onboarding-tooltip')) return;
   if (blocked.includes(e.key)) {
     e.preventDefault();
   }
@@ -295,12 +320,20 @@ function loadOnboardingIndustryTemplate(industryId: string) {
   }
 }
 
-function startGuidedTour() {
+function startGuidedTour(variant?: 'classic' | 'workspaces') {
   // Lock scrolling while the guided tour is active so users can't interrupt
   // the tour by manually scrolling. Programmatic scrolling (scrollIntoView)
   // is still allowed.
   lockScrollForTour();
-  const tour = createGuidedTour();
+  let tour;
+  if (variant === 'classic') {
+    tour = createGuidedTour();
+  } else if (variant === 'workspaces') {
+    tour = createWorkspacesTour();
+  } else {
+    // Auto-detect based on current layout
+    tour = usesWorkspaces() ? createWorkspacesTour() : createGuidedTour();
+  }
   tour.start();
 }
 
@@ -309,12 +342,25 @@ interface TourStep {
   target: string;
   title: string;
   content: string;
+  contentMobile?: string;
   position?: string;
+  action?: {
+    label: string;
+    handler: () => void;
+  };
+  /** Workspaces tour: Model section to open before showing this step. */
+  section?: string;
+  targetDesktop?: string;
+  targetMobile?: string;
   [k: string]: unknown;
 }
 
 let tourSteps: TourStep[] = [];
 let tourActive = false;
+
+function isPhoneWorkspaceTour() {
+  return usesWorkspaces() && window.matchMedia('(max-width: 760px)').matches;
+}
 
 function createGuidedTour() {
   tourSteps = [
@@ -381,6 +427,146 @@ function createGuidedTour() {
   };
 }
 
+/**
+ * Creates the Workspaces tour with 14 steps covering Model → Results → Compare.
+ * Uses hybrid navigation: user clicks custom action buttons to move between workspaces.
+ */
+function createWorkspacesTour() {
+  tourSteps = [
+    {
+      target: '[data-workspace="model"]',
+      section: 'business',
+      targetDesktop: '[data-workspace="model"]',
+      targetMobile: '.workspace-nav [data-workspace="model"]',
+      title: 'Welcome to Workspaces',
+      content: 'This is the new three-tab layout: Model, Results, and Compare. Let\'s walk through each workspace.',
+      position: 'bottom'
+    },
+    {
+      target: '.workspace-section-nav',
+      section: 'business',
+      targetMobile: '#workspaceSection',
+      title: 'Model Section Picker',
+      content: 'Use the sidebar to jump between Model sections: Business, Offerings, Costs, People & Capacity, Assumptions.',
+      contentMobile: 'Use this dropdown to jump between Model sections: Business, Offerings, Costs, People & Capacity, Assumptions.',
+      position: 'right'
+    },
+    {
+      target: '#workspaceBusinessSettings',
+      section: 'business',
+      targetDesktop: '#workspaceBusinessSettings',
+      targetMobile: '#modeSelect',
+      title: 'Business Setup',
+      content: 'Configure Forecast/Current mode, currency, and mix locking. These apply to the whole model.',
+      position: 'right'
+    },
+    {
+      target: '[data-model-section="offerings"]',
+      section: 'offerings',
+      targetDesktop: '[data-model-section="offerings"]',
+      targetMobile: '#addOfferingBtn',
+      title: 'Offerings Editor',
+      content: 'Add and edit your service offerings here. Each offering has pricing, frequency, and cost settings.',
+      position: 'left'
+    },
+    {
+      target: '[data-model-section="capacity"]',
+      section: 'capacity',
+      targetDesktop: '[data-model-section="capacity"]',
+      targetMobile: '#fullTimeEmployees',
+      title: 'People & Capacity',
+      content: 'Set team size, pay, and productive hours. Capacity determines how many clients you can serve.',
+      position: 'left'
+    },
+    {
+      target: '[data-model-section="costs"]',
+      section: 'costs',
+      targetDesktop: '[data-model-section="costs"]',
+      targetMobile: '#monthlyCosts',
+      title: 'Costs & Overhead',
+      content: 'Enter monthly costs, payment processing fees, and payroll. These are your fixed expenses.',
+      position: 'left'
+    },
+    {
+      target: '[data-model-section="assumptions"]',
+      section: 'assumptions',
+      targetDesktop: '[data-model-section="assumptions"]',
+      targetMobile: '#workspaceRangePresets > summary',
+      title: 'Assumptions & Ranges',
+      content: 'Review offering-level assumptions, set conservative/optimistic ranges, and configure market presets.',
+      position: 'left'
+    },
+    {
+      target: '[data-workspace="results"]',
+      targetDesktop: '[data-workspace="results"]',
+      targetMobile: '.workspace-nav [data-workspace="results"]',
+      title: 'Go to Results',
+      content: 'Click the button below to navigate to the Results workspace and see your model\'s output.',
+      position: 'bottom',
+      action: {
+        label: 'Go to Results →',
+        handler: () => navigateWorkspace({ workspace: 'results', section: 'business' })
+      }
+    },
+    {
+      target: '#workspaceOutcome',
+      targetDesktop: '#workspaceOutcome',
+      targetMobile: '#workspaceOutcome',
+      title: 'Outcome Summary',
+      content: 'Your annual net income, capacity utilization, and profitability verdict at a glance.',
+      position: 'right'
+    },
+    {
+      target: '#workspaceResultActions',
+      targetDesktop: '#workspaceResultActions',
+      targetMobile: '#workspaceResultActions',
+      title: 'Results Actions',
+      content: 'Edit this model to make changes, or Share/export the results.',
+      position: 'left'
+    },
+    {
+      target: '#workspaceQuestion-money > summary',
+      title: 'Charts & Tables',
+      content: 'Visualize revenue mix, cost breakdown, and capacity utilization with interactive charts.',
+      position: 'bottom'
+    },
+    {
+      target: '[data-workspace="compare"]',
+      targetDesktop: '[data-workspace="compare"]',
+      targetMobile: '.workspace-nav [data-workspace="compare"]',
+      title: 'Go to Compare',
+      content: 'Click the button below to navigate to the Compare workspace and evaluate options side by side.',
+      position: 'bottom',
+      action: {
+        label: 'Go to Compare →',
+        handler: () => navigateWorkspace({ workspace: 'compare', section: 'business' })
+      }
+    },
+    {
+      target: '#workspaceCompareControls:not([hidden]), #workspaceCompareEmpty:not([hidden])',
+      targetDesktop: '#workspaceCompareControls:not([hidden]), #workspaceCompareEmpty:not([hidden])',
+      targetMobile: '#workspaceCompareControls:not([hidden]) #workspaceBaseline, #workspaceCompareEmpty:not([hidden]) h2',
+      title: 'Compare Controls',
+      content: 'Save two scenarios, then pick a baseline and an alternative here and click Compare options.',
+      position: 'right'
+    },
+    {
+      target: '#workspaceCompareControls:not([hidden]) #workspaceDecisionButton, #workspaceCompareEmpty:not([hidden])',
+      targetDesktop: '#workspaceCompareControls:not([hidden]) #workspaceDecisionButton, #workspaceCompareEmpty:not([hidden])',
+      targetMobile: '#workspaceCompareControls:not([hidden]) #workspaceDecisionButton, #workspaceCompareEmpty:not([hidden]) h2',
+      title: 'Decision Workbench',
+      content: 'Advanced 2–4 option comparison with income goals, offering deltas, and sales-loss thresholds.',
+      position: 'left'
+    }
+  ];
+
+  tourActive = true;
+
+  return {
+    start: () => showTourStep(0)
+  };
+}
+
 async function showTourStep(stepIndex: number) {
   if (!tourActive || stepIndex >= tourSteps.length) {
     completeTour();
@@ -388,7 +574,24 @@ async function showTourStep(stepIndex: number) {
   }
 
   const step = tourSteps[stepIndex];
-  let target = document.querySelector(step.target);
+
+  // Model steps target panels that are hidden unless their section is open.
+  if (step.section) {
+    navigateWorkspace({ workspace: 'model', section: step.section } as Parameters<typeof navigateWorkspace>[0], { focus: false });
+    await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
+    if (!tourActive) return;
+  }
+
+  // Resolve target selector based on viewport
+  const isMobile = usesWorkspaces() ? isPhoneWorkspaceTour() : window.innerWidth < 768;
+  let selector = step.target;
+  if (isMobile && step.targetMobile) {
+    selector = step.targetMobile;
+  } else if (!isMobile && step.targetDesktop) {
+    selector = step.targetDesktop;
+  }
+
+  let target = document.querySelector(selector);
 
   // Try fallback selectors if primary target not found
   if (!target) {
@@ -403,7 +606,7 @@ async function showTourStep(stepIndex: number) {
   }
 
   if (!target) {
-    console.warn('Tour step ' + stepIndex + ' target not found: ' + step.target + ', skipping...');
+    console.warn('Tour step ' + stepIndex + ' target not found: ' + selector + ', skipping...');
     showTourStep(stepIndex + 1);
     return;
   }
@@ -412,9 +615,8 @@ async function showTourStep(stepIndex: number) {
   target.scrollIntoView({ behavior: 'smooth', block: 'center', inline: 'center' });
 
   // Wait until scrolling has settled and the target is roughly centered before creating the tooltip.
-  // This avoids creating the overlay while the page is still animating which caused the overlay
-  // to be slightly offset when long smooth-scrolls were required.
   await waitForTargetSettled(target, { timeoutMs: 3000, idleMs: 250 });
+  if (!tourActive) return;
 
   // Remove any leftover tooltips/overlays to avoid duplicates or jumping.
   document.querySelectorAll('.onboarding-tooltip, .onboarding-overlay').forEach(el => el.remove());
@@ -435,6 +637,19 @@ async function showTourStep(stepIndex: number) {
   tooltip._cleanupKeyboard = () => {
     document.removeEventListener('keydown', handleKeydown);
   };
+}
+
+// Resolves after the next app render, or after a fallback timeout.
+function waitForWorkspaceRender(timeoutMs = 3000) {
+  return new Promise<void>((resolve) => {
+    const done = () => {
+      window.removeEventListener('profitpath:rendered', done);
+      clearTimeout(timer);
+      resolve();
+    };
+    const timer = setTimeout(done, timeoutMs);
+    window.addEventListener('profitpath:rendered', done);
+  });
 }
 
 // Helper to wait until scrolling stops and the target is approximately centered
@@ -522,6 +737,10 @@ function waitForTargetSettled(target: Element, { timeoutMs = 3000, idleMs = 250,
   });
 }
 
+function focusAfterPhoneTour() {
+  document.querySelector<HTMLElement>('#appMenuBtn')?.focus({ preventScroll: true });
+}
+
 function exitTour() {
   tourActive = false;
   // Remove all tooltips and overlays
@@ -529,16 +748,19 @@ function exitTour() {
   unlockScrollForTour();
   document.querySelectorAll('.onboarding-tooltip, .onboarding-overlay').forEach(el => el.remove());
 
-  // Show exit confirmation
+  // Show exit confirmation (without re-acquiring scroll lock)
   const exitDialog = createOnboardingDialog({
     title: 'Tour Exited',
     content: '<p>You can resume the guided tour anytime by clicking the ❓ help button in the top-right corner.</p><p>Feel free to explore the features at your own pace!</p>',
     buttons: [
       { text: 'Got it!', action: () => { } }
     ]
-  });
+  }, false, isPhoneWorkspaceTour() ? focusAfterPhoneTour : undefined);
 
   document.body.appendChild(exitDialog);
+  if (isPhoneWorkspaceTour()) exitDialog.querySelector<HTMLElement>('.dialog-btn')?.focus();
+  // Ensure scroll lock stays released
+  unlockScrollForTour();
 }
 
 function completeTour() {
@@ -546,6 +768,7 @@ function completeTour() {
   // Unlock scrolling when the tour completes
   unlockScrollForTour();
   localStorage.setItem('profitpath-onboarding-completed', 'true');
+  const phone = isPhoneWorkspaceTour();
 
   const completionDialog = createOnboardingDialog({
     title: 'Tour Complete! 🎉',
@@ -553,15 +776,41 @@ function completeTour() {
     buttons: [
       { text: 'Got it!', action: () => { }, primary: true }
     ]
-  });
+  }, !phone, phone ? focusAfterPhoneTour : undefined);
 
   document.body.appendChild(completionDialog);
+  if (phone) completionDialog.querySelector<HTMLElement>('.dialog-btn')?.focus();
+}
+
+function positionPhoneTourCard(target: Element, height: number) {
+  const gap = 10;
+  const topEdge = (document.querySelector('.appbar')?.getBoundingClientRect().bottom ?? 0) + gap;
+  const navTop = document.querySelector('.workspace-nav')?.getBoundingClientRect().top ?? window.innerHeight;
+  const summaryTop = document.querySelector('.workspace-summary')?.getBoundingClientRect().top || navTop;
+  const lastTop = Math.min(navTop, summaryTop) - gap - height;
+  let rect = target.getBoundingClientRect();
+  const below = rect.bottom + gap;
+  const above = rect.top - height - gap;
+  if (below <= lastTop) return Math.max(topEdge, below);
+  if (above >= topEdge) return Math.min(above, lastTop);
+
+  // Make room by scrolling the content before placing the card and highlight.
+  const shiftUp = Math.ceil(below - lastTop);
+  const page = document.scrollingElement;
+  const remainingScroll = page ? page.scrollHeight - page.clientHeight - window.scrollY : 0;
+  if (shiftUp <= remainingScroll && rect.top - shiftUp >= topEdge) {
+    window.scrollBy({ top: shiftUp, behavior: 'instant' });
+    return Math.min(lastTop, target.getBoundingClientRect().bottom + gap);
+  }
+  window.scrollBy({ top: Math.floor(above - topEdge), behavior: 'instant' });
+  rect = target.getBoundingClientRect();
+  return Math.max(topEdge, Math.min(rect.top - height - gap, lastTop));
 }
 
 function createTooltip(step: TourStep, target: Element, onNext: (() => void) | null, stepIndex: number, steps: TourStep[]) {
   const isMobile = window.innerWidth < 768;
 
-  // Get fresh bounding rect after scrolling completes
+  const phone = isPhoneWorkspaceTour();
   const rect = target.getBoundingClientRect();
 
   // Calculate final position first
@@ -604,16 +853,30 @@ function createTooltip(step: TourStep, target: Element, onNext: (() => void) | n
   // Ensure tooltip stays within viewport bounds
   const tooltipWidth = isMobile ? 280 : 300;
 
-  // Create progress dots
-  const progressDots = steps.map((_, index) => '<span class="tour-dot ' + (index === stepIndex ? 'active' : '') + ' ' + (index < stepIndex ? 'completed' : '') + '" data-step="' + index + '" style="display:inline-block;width:8px;height:8px;border-radius:50%;margin:0 2px;cursor:pointer;background:' + (index === stepIndex ? '#007bff' : index < stepIndex ? '#28a745' : '#ddd') + ';transition:all 0.2s;"></span>').join('');
-
   // Create tooltip (initially hidden to measure actual height)
   const tooltip: HTMLDivElement & { _overlay?: HTMLElement; _cleanupKeyboard?: () => void } = document.createElement('div');
   tooltip.className = 'onboarding-tooltip';
   tooltip.style.cssText = 'position: fixed;z-index: 10000;background: var(--surface);color: var(--text);border: 2px solid var(--accent, #007bff);border-radius: 8px;padding: 16px;box-shadow: var(--elev-4, 0 4px 12px rgba(0, 0, 0, 0.15));max-width: ' + (isMobile ? '280px' : '300px') + ';pointer-events: auto;font-size: ' + (isMobile ? '14px' : '16px') + ';visibility: hidden;opacity: 0;transition: opacity 0.3s ease-out;left: 0;top: 0;transform: translate(0, 0);';
 
+  // Build navigation footer with action button if present
+  let navigationHtml = '';
+  if (step.action) {
+    navigationHtml = '<div style="display:flex;align-items:center;justify-content:center;margin-bottom:12px;position:relative;">' +
+      '<button class="tour-action-btn" style="background:var(--accent);color:var(--accent-contrast, #fff);border:none;border-radius:4px;padding:8px 16px;font-size:14px;font-weight:600;cursor:pointer;">' + step.action.label + '</button>' +
+      '</div>';
+  } else {
+    // Standard navigation with prev/next/finish
+    const progressDots = steps.map((_, index) => '<span class="tour-dot ' + (index === stepIndex ? 'active' : '') + ' ' + (index < stepIndex ? 'completed' : '') + '" data-step="' + index + '" style="display:inline-block;width:8px;height:8px;border-radius:50%;margin:0 2px;cursor:pointer;background:' + (index === stepIndex ? '#007bff' : index < stepIndex ? '#28a745' : '#ddd') + ';transition:all 0.2s;"></span>').join('');
+    navigationHtml = '<div style="display:flex;align-items:center;justify-content:center;margin-bottom:12px;position:relative;"><div class="tour-navigation" style="display:flex;align-items:center;">' +
+      (stepIndex > 0 ? '<button class="tour-arrow tour-arrow-prev" data-direction="prev" style="background:var(--surface-2);border:1px solid var(--border);border-radius:4px;width:24px;height:40px;display:flex;align-items:center;justify-content:center;cursor:pointer;margin-right:8px;font-size:18px;line-height:1;">‹</button>' : '<div style="width:32px;"></div>') +
+      '<div class="tour-dots" style="display:flex;align-items:center;">' + progressDots + '</div>' +
+      (stepIndex < steps.length - 1 ? '<button class="tour-arrow tour-arrow-next" data-direction="next" style="background:#007bff;color:white;border:none;border-radius:4px;width:24px;height:40px;display:flex;align-items:center;justify-content:center;cursor:pointer;margin-left:8px;font-size:18px;line-height:1;">›</button>' : '<button class="tour-finish-btn" style="background:#28a745;color:white;border:none;border-radius:4px;width:24px;height:40px;display:flex;align-items:center;justify-content:center;cursor:pointer;margin-left:8px;font-size:16px;line-height:1;">✓</button>') +
+      '</div></div>';
+  }
+
   // Set content before measuring
-  tooltip.innerHTML = '<div style="position:relative;padding-right:24px;"><button class="tour-exit-btn" style="position:absolute;top:0;right:0;background:transparent;border:none;font-size:16px;cursor:pointer;color:var(--text, #666);padding:4px;line-height:1;">✕</button><div style="font-weight:bold;margin-bottom:8px;color:var(--text, #007bff);">' + step.title + '</div><div style="margin-bottom:16px;color:var(--text, #333);line-height:1.4;">' + step.content + '</div><div style="display:flex;align-items:center;justify-content:center;margin-bottom:12px;position:relative;"><div class="tour-navigation" style="display:flex;align-items:center;">' + (stepIndex > 0 ? '<button class="tour-arrow tour-arrow-prev" data-direction="prev" style="background:var(--surface-2);border:1px solid var(--border);border-radius:4px;width:24px;height:40px;display:flex;align-items:center;justify-content:center;cursor:pointer;margin-right:8px;font-size:18px;line-height:1;">‹</button>' : '<div style="width:32px;"></div>') + '<div class="tour-dots" style="display:flex;align-items:center;">' + progressDots + '</div>' + (stepIndex < steps.length - 1 ? '<button class="tour-arrow tour-arrow-next" data-direction="next" style="background:#007bff;color:white;border:none;border-radius:4px;width:24px;height:40px;display:flex;align-items:center;justify-content:center;cursor:pointer;margin-left:8px;font-size:18px;line-height:1;">›</button>' : '<button class="tour-finish-btn" style="background:#28a745;color:white;border:none;border-radius:4px;width:24px;height:40px;display:flex;align-items:center;justify-content:center;cursor:pointer;margin-left:8px;font-size:16px;line-height:1;">✓</button>') + '</div></div></div>';
+  const content = (phone && step.contentMobile) || step.content;
+  tooltip.innerHTML = '<div style="position:relative;padding-right:24px;"><button class="tour-exit-btn" style="position:absolute;top:0;right:0;background:transparent;border:none;font-size:16px;cursor:pointer;color:var(--text, #666);padding:4px;line-height:1;">✕</button><div style="font-weight:bold;margin-bottom:8px;color:var(--text, #007bff);">' + step.title + '</div><div style="margin-bottom:16px;color:var(--text, #333);line-height:1.4;">' + content + '</div>' + navigationHtml + '</div>';
 
   // Append to DOM (invisible) and measure actual height
   document.body.appendChild(tooltip);
@@ -649,13 +912,15 @@ function createTooltip(step: TourStep, target: Element, onNext: (() => void) | n
   if (renderedTop + tooltipHeight > window.innerHeight - 10) renderedTop = window.innerHeight - tooltipHeight - 10;
   finalTop = renderedTop - fy * tooltipHeight;
 
+  if (phone) finalTop = positionPhoneTourCard(target, tooltipHeight);
+
   // Set final position while still invisible (prevents jump)
   tooltip.style.left = left + 'px';
   tooltip.style.top = finalTop + 'px';
   tooltip.style.transform = finalTransform;
 
   // Add event listeners for navigation
-  setTimeout(() => {
+  const bindNavigation = () => {
     // Exit button
     const exitBtn = tooltip.querySelector('.tour-exit-btn');
     if (exitBtn) {
@@ -666,63 +931,81 @@ function createTooltip(step: TourStep, target: Element, onNext: (() => void) | n
       });
     }
 
-    // Navigation buttons
-    const prevBtn = tooltip.querySelector('.tour-arrow-prev');
-    const nextBtn = tooltip.querySelector('.tour-arrow-next');
-    const finishBtn = tooltip.querySelector('.tour-finish-btn');
+    if (step.action) {
+      // Action button handler
+      const actionBtn = tooltip.querySelector('.tour-action-btn');
+      if (actionBtn) {
+        actionBtn.addEventListener('click', (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          tooltip.remove();
+          tooltip._cleanupKeyboard?.();
+          // Navigate, wait for the new workspace to render, then show the next step.
+          const rendered = waitForWorkspaceRender();
+          step.action!.handler();
+          void rendered.then(() => { if (tourActive) showTourStep(stepIndex + 1); });
+        });
+      }
+    } else {
+      // Standard navigation buttons
+      const prevBtn = tooltip.querySelector('.tour-arrow-prev');
+      const nextBtn = tooltip.querySelector('.tour-arrow-next');
+      const finishBtn = tooltip.querySelector('.tour-finish-btn');
 
-    if (prevBtn) {
-      prevBtn.addEventListener('click', (e) => {
-        e.preventDefault();
-        e.stopPropagation();
-        tooltip.remove();
-        if (stepIndex > 0) {
-          showTourStep(stepIndex - 1);
-        }
+      if (prevBtn) {
+        prevBtn.addEventListener('click', (e: Event) => {
+          e.preventDefault();
+          e.stopPropagation();
+          tooltip.remove();
+          if (stepIndex > 0) {
+            showTourStep(stepIndex - 1);
+          }
+        });
+      }
+
+      if (nextBtn) {
+        nextBtn.addEventListener('click', (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          tooltip.remove();
+          if (stepIndex < steps.length - 1) {
+            showTourStep(stepIndex + 1);
+          }
+        });
+      }
+
+      if (finishBtn) {
+        finishBtn.addEventListener('click', (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          tooltip.remove();
+          completeTour();
+        });
+      }
+
+      // Progress dots
+      const dots = tooltip.querySelectorAll('.tour-dot');
+      dots.forEach(dot => {
+        dot.addEventListener('click', (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          const targetStep = parseInt((e.currentTarget as HTMLElement).dataset.step || '0');
+          tooltip.remove();
+          showTourStep(targetStep);
+        });
       });
     }
-
-    if (nextBtn) {
-      nextBtn.addEventListener('click', (e) => {
-        e.preventDefault();
-        e.stopPropagation();
-        tooltip.remove();
-        if (stepIndex < steps.length - 1) {
-          showTourStep(stepIndex + 1);
-        }
-      });
-    }
-
-    if (finishBtn) {
-      finishBtn.addEventListener('click', (e) => {
-        e.preventDefault();
-        e.stopPropagation();
-        tooltip.remove();
-        completeTour();
-      });
-    }
-
-    // Progress dots
-    const dots = tooltip.querySelectorAll('.tour-dot');
-    dots.forEach(dot => {
-      dot.addEventListener('click', (e) => {
-        e.preventDefault();
-        e.stopPropagation();
-        const targetStep = parseInt((e.currentTarget as HTMLElement).dataset.step || '0');
-        tooltip.remove();
-        showTourStep(targetStep);
-      });
-    });
-  }, 50);
+  };
+  if (phone) bindNavigation();
+  else setTimeout(bindNavigation, 50);
 
   // Highlighting: place a fixed overlay around the target so we don't rely on modifying
   // the target's own styles (avoids stacking-context/overflow issues and layout shifts).
-  const OVERLAY_PAD = 9; // pixels to expand the highlight beyond the element (increased by 1 to keep outer perimeter)
-  const BORDER_THICKNESS = 7; // highlight border thickness (reduced by 1px for less clipping)
+  const OVERLAY_PAD = 9;
+  const BORDER_THICKNESS = 7;
 
   const rect2 = target.getBoundingClientRect();
   const computed = window.getComputedStyle(target);
-  // If the target has no rounded corners, use a mild default so highlights look rounded
   const parsedBR = parseFloat(computed.borderRadius) || 0;
   const borderRadius = (parsedBR && parsedBR > 4) ? parsedBR + 'px' : '10px';
 
@@ -734,23 +1017,25 @@ function createTooltip(step: TourStep, target: Element, onNext: (() => void) | n
   // Append both overlay and tooltip to DOM (both invisible)
   document.body.appendChild(overlay);
 
-  // Add event listener for the button
-  setTimeout(() => {
-    const nextBtn = tooltip.querySelector('.tooltip-next-btn');
-    if (nextBtn) {
-      nextBtn.addEventListener('click', () => {
-        tooltip.remove();
-        if (onNext) onNext();
-      });
-    }
-  }, 10);
-
   // Double rAF: first frame commits layout, second frame reveals both together (prevents position jump)
   requestAnimationFrame(() => {
     requestAnimationFrame(() => {
       tooltip.style.visibility = 'visible';
       tooltip.style.opacity = '1';
       overlay.style.opacity = '1';
+      if (phone) {
+        const controls = [...tooltip.querySelectorAll('button')];
+        const advance = controls[controls.length - 1];
+        advance?.focus({ preventScroll: true });
+        tooltip.addEventListener('keydown', event => {
+          if (event.key !== 'Tab') return;
+          const first = controls[0];
+          if (event.shiftKey ? event.target === first : event.target === advance) {
+            event.preventDefault();
+            (event.shiftKey ? advance : first)?.focus({ preventScroll: true });
+          }
+        });
+      }
     });
   });
 
@@ -774,7 +1059,7 @@ function createTooltip(step: TourStep, target: Element, onNext: (() => void) | n
   return tooltip;
 }
 
-function createOnboardingDialog({ title, content, buttons }: { title: string; content: string; buttons: { text: string; primary?: boolean; action?: () => void }[] }) {
+function createOnboardingDialog({ title, content, buttons }: { title: string; content: string; buttons: { text: string; primary?: boolean; action?: () => void }[] }, acquireScrollLock = true, onClose?: () => void) {
   const dialog = document.createElement('div');
   dialog.className = 'onboarding-dialog-overlay';
   dialog.style.cssText = 'position: fixed;top: 0;left: 0;right: 0;bottom: 0;background: rgba(0, 0, 0, 0.6);display: flex;align-items: center;justify-content: center;z-index: 10001;';
@@ -788,11 +1073,15 @@ function createOnboardingDialog({ title, content, buttons }: { title: string; co
 
   // Shared close that also tears down the Escape listener. Parity with the rest
   // of the app's modals/sheets, which all close on Esc and on scrim click.
-  const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') close(); };
+  const onKey = (e: KeyboardEvent) => {
+    if (e.key === 'Escape') close();
+    if (onClose && e.key === 'Tab') e.preventDefault();
+  };
   const close = () => {
     dialog.remove();
     document.removeEventListener('keydown', onKey);
-    window.releaseScrollLock?.();
+    if (acquireScrollLock) window.releaseScrollLock?.();
+    onClose?.();
   };
   document.addEventListener('keydown', onKey);
   dialog.addEventListener('click', (e) => { if (e.target === dialog) close(); });
@@ -812,8 +1101,21 @@ function createOnboardingDialog({ title, content, buttons }: { title: string; co
   }, 10);
 
   dialog.appendChild(dialogContent);
-  window.acquireScrollLock?.();
+  if (acquireScrollLock) {
+    window.acquireScrollLock?.();
+  }
   return dialog;
+}
+
+/** Load the tour's layout with a start hash that onboarding picks up at boot. */
+function openTourInLayout(layout: 'workspaces' | 'legacy', tour: 'workspaces' | 'classic') {
+  const url = new URL(window.location.href);
+  url.searchParams.set('layout', layout);
+  url.hash = `tour=${tour}`;
+  const onlyHashChanges = url.search === window.location.search;
+  window.location.href = url.toString();
+  // A hash-only change does not reload the page, so the tour would never start.
+  if (onlyHashChanges) window.location.reload();
 }
 
 function showHelpMenu() {
@@ -824,17 +1126,20 @@ function showHelpMenu() {
     tipsOn = JSON.parse(localStorage.getItem('profitpath-settings') || '{}').showTooltips !== false;
   } catch { /* default on */ }
   const btnStyle = 'display:block;width:100%;padding:12px;background:var(--surface-2);border:1px solid var(--border);border-radius:6px;text-align:left;cursor:pointer;';
-  const tooltipsBtn = tipsOn
-    ? '<button class="help-menu-btn" data-action="tooltips" style="' + btnStyle + '">🚫 <strong>Disable Tooltips</strong><br><small>Turn off contextual help throughout the app</small></button>'
-    : '<button class="help-menu-btn" data-action="tooltips" style="' + btnStyle + '">💡 <strong>Show Tooltips</strong><br><small>Enable contextual help throughout the app</small></button>';
+
+  // Determine current layout for highlighting
+  const isWorkspaces = usesWorkspaces();
 
   const helpDialog = createOnboardingDialog({
     title: 'Help & Learning Center',
     content: '<div style="display:grid;gap:12px;">' +
-      '<button class="help-menu-btn" data-action="tour" style="' + btnStyle + '">🎯 <strong>Take Guided Tour</strong><br><small>Step-by-step walkthrough of key features</small></button>' +
+      '<button class="help-menu-btn" data-action="workspaces-tour" style="' + btnStyle + (isWorkspaces ? ';border:2px solid var(--accent);' : '') + '">' + (isWorkspaces ? '✓ ' : '') + '🎯 <strong>Take Workspaces Tour</strong><br><small>Step-by-step walkthrough of Model, Results & Compare</small></button>' +
+      '<button class="help-menu-btn" data-action="classic-tour" style="' + btnStyle + (!isWorkspaces ? ';border:2px solid var(--accent);' : '') + '">' + (!isWorkspaces ? '✓ ' : '') + '🎯 <strong>Take Classic Tour</strong><br><small>Original single-page layout walkthrough</small></button>' +
       '<button class="help-menu-btn" data-action="faq" style="' + btnStyle + '">📖 <strong>Quick Reference</strong><br><small>Common questions and calculation formulas</small></button>' +
       '<button class="help-menu-btn" data-action="industry" style="' + btnStyle + '">🏢 <strong>Change Industry</strong><br><small>Switch to a different business template</small></button>' +
-      tooltipsBtn +
+      (tipsOn
+        ? '<button class="help-menu-btn" data-action="tooltips" style="' + btnStyle + '">🚫 <strong>Disable Tooltips</strong><br><small>Turn off contextual help throughout the app</small></button>'
+        : '<button class="help-menu-btn" data-action="tooltips" style="' + btnStyle + '">💡 <strong>Show Tooltips</strong><br><small>Enable contextual help throughout the app</small></button>') +
       '</div>',
     buttons: [
       { text: 'Close', action: () => { } }
@@ -848,10 +1153,17 @@ function showHelpMenu() {
     const action = btn.dataset.action;
     helpDialog.remove();
     window.releaseScrollLock?.();
-    if (action === 'tour') startGuidedTour();
-    else if (action === 'faq') showQuickReference();
-    else if (action === 'industry') showIndustrySelector();
-    else if (action === 'tooltips') { if (tipsOn) hideContextualHelp(); else showContextualHelp(); }
+    if (action === 'workspaces-tour') {
+      openTourInLayout('workspaces', 'workspaces');
+    } else if (action === 'classic-tour') {
+      openTourInLayout('legacy', 'classic');
+    } else if (action === 'faq') {
+      showQuickReference();
+    } else if (action === 'industry') {
+      showIndustrySelector();
+    } else if (action === 'tooltips') {
+      if (tipsOn) hideContextualHelp(); else showContextualHelp();
+    }
   });
 
   document.body.appendChild(helpDialog);

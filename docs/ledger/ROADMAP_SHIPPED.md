@@ -5,6 +5,8 @@
 ## Shipped index
 
 - [x] 2026-12-24 — 11. Seasonality
+- [x] 2026-12-23 — 42f. Workspaces tour on phones and empty desktop highlights
+- [x] 2026-12-19 — 42. Workspace tour repair
 - [x] 2026-11-10 — Responsive decision comparison review
 - [x] 2026-11-10 — 45. Live driver slider in the decision workbench
 - [x] 2026-11-10 — 41. Development dependency security advisories
@@ -99,7 +101,24 @@ item 10. See [FEATURES.md](../../FEATURES.md#seasonality) and the
 
 Follow-ups: entered opening cash, owner draws and slow months are in
 [ROADMAP.md item 47](../../ROADMAP.md); a per-pool monthly chart is in
-[ROADMAP.md item 11f](../../ROADMAP.md), only if real use asks for it.
+[ROADMAP.md item 11f](../../ROADMAP.md), only if real use asks for it; known gaps are
+in [ROADMAP.md item 11g](../../ROADMAP.md).
+
+### 2026-12-23 — 42f. Workspaces tour on phones and empty desktop highlights
+
+- On phones, each step now highlights its visible control, and the card stays between the app bar and the bottom navigation without covering the target. Finishing the tour releases the scroll lock and keyboard focus is kept.
+- On desktop, the Model Section Picker and Charts & Tables steps highlighted nothing because they targeted hidden controls. They now target the sidebar and the Results analysis section.
+- Verification: all 14 steps checked at 320x568, 360x640, 375x667, 375x812 and 320x812 in Chromium and Firefox, with and without saved scenarios. Tour and scroll-lock specs: 109 passed, 3 existing Firefox skips. Unit tests: 865 passed, 1 existing skip. The full browser suite was not rerun.
+- Open follow-ups: see ROADMAP 42f.
+
+### 2026-12-19 — 42. Workspace tour repair
+
+- Classic and Workspaces now have separate tours. The Help menu offers both, highlights the one for the current layout, and `#tour=classic` / `#tour=workspaces` start one after a layout switch. Changing layout during a tour ends it.
+- The Workspaces tour covers Model, Results and Compare. Each Model step opens its section first. "Go to Results" and "Go to Compare" are action steps: the user clicks, the app navigates, and the tour continues once it renders. Compare steps point at whichever of the controls or the empty state is visible.
+- Escape, the close button and layout switches release the scroll lock; the exit dialog no longer re-acquires it.
+- 2026-12-25: starting a tour again when the URL already named its layout did nothing; the page now reloads and the tour starts.
+- Verification: 89 tour and scroll-lock browser cases pass in Chromium and Firefox. The full container suite had 664 passed, 4 skipped and two failures: a full-tour timeout (now a 90 s limit) and `workspace-model.spec.ts` at 375px in Firefox, which passed twice alone. Unit tests: 865 passed, 1 existing skip.
+- Open follow-ups: see ROADMAP 42f.
 
 ### 2026-11-10 — Responsive decision comparison review
 

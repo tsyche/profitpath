@@ -19,7 +19,7 @@
 ## Technical Architecture
 
 ### Frontend Architecture
-- **Build System**: Vite v8.3.5 with JSX support
+- **Build System**: Vite v8.4.2 with JSX support
 - **Testing**: Vitest v4.1.12 with jsdom environment
 - **Code Quality**: ESLint with comprehensive rules
 - **Language**: TypeScript (`strict: true`; see Build Process > TypeScript Support)
@@ -226,7 +226,7 @@ To exercise different business situations, use the Templates menu, which loads r
 
 ### Testing Strategy
 
-#### Test Coverage (983 unit tests across 86 files — 982 passing, 1 existing skip — plus 804 Playwright e2e cases across 54 files, Chromium + Firefox)
+#### Test Coverage (983 unit tests across 86 files — 982 passing, 1 existing skip — plus 852 Playwright e2e cases across 54 files, Chromium + Firefox)
 - **Unit Tests**: Business logic, calculation engine, utility functions
 - **Integration Tests**: UI components and user workflows
 - **Fuzz Tests**: Seeded property tests for the calculation engine and input sanitizers (`src/test/fuzz.test.ts`)

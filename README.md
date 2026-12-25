@@ -141,7 +141,7 @@ Use the Templates menu to load real, working `INDUSTRY_TEMPLATES` configs
 
 ## Guided Tour
 
-ProfitPath includes a 9-step interactive tour helping new users explore all features. Access it via **Help & tour** in the menu drawer (the ☰ button in the app bar). The tour covers:
+ProfitPath includes two interactive tours: Classic (9 steps) and Workspaces (Model, Results and Compare). Help & tour offers both and highlights the one for your current layout. Access it via **Help & tour** in the menu drawer (the ☰ button in the app bar). The tour covers:
 
 1. Welcome & dashboard overview
 2. Forecast vs. Current mode selection

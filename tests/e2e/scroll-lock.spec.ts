@@ -420,3 +420,119 @@ test.describe('Background scroll lock — fresh user (welcome dialog)', () => {
     expect(await lockCount(page)).toBe(0);
   });
 });
+
+// -- Workspaces Tour scroll lock tests -------------------------------------------
+test.describe('Background scroll lock -- Workspaces Tour', () => {
+  test.beforeEach(async ({ page }) => {
+    await page.addInitScript(() => {
+      try { localStorage.setItem('profitpath-onboarding-completed', 'true'); } catch { /* */ }
+      try { localStorage.setItem('profitpath-layout', 'workspaces'); } catch { /* */ }
+    });
+    await page.goto('/');
+    await page.waitForTimeout(300);
+  });
+
+  test('Workspaces tour locks scroll on start, releases on completion', async ({ page }) => {
+    test.setTimeout(90_000); // walks the whole tour; each step waits for scrolling to settle
+    await page.evaluate(() => document.getElementById('helpBtn')!.click());
+    await page.waitForSelector('.help-menu-btn', { timeout: 3000 });
+    await page.locator('.help-menu-btn[data-action="workspaces-tour"]').click();
+    await page.waitForSelector('.onboarding-tooltip', { timeout: 5000 });
+    expect(await isScrollLocked(page)).toBe(true);
+
+    // Complete the tour by advancing through all steps
+    for (let i = 0; i < 20; i++) {
+      const finishBtn = page.locator('.tour-finish-btn');
+      const actionBtn = page.locator('.tour-action-btn');
+      const nextBtn = page.locator('.tour-arrow-next');
+      const tooltip = page.locator('.onboarding-tooltip');
+
+      if (await finishBtn.isVisible({ timeout: 2000 })) {
+        await finishBtn.click();
+        break;
+      } else if (await actionBtn.isVisible({ timeout: 2000 })) {
+        await actionBtn.click();
+        // Wait for navigation and next tooltip to appear
+        await page.waitForTimeout(2000);
+        await tooltip.waitFor({ state: 'visible', timeout: 5000 });
+      } else if (await nextBtn.isVisible({ timeout: 2000 })) {
+        await nextBtn.click();
+        await page.waitForTimeout(500);
+        await tooltip.waitFor({ state: 'visible', timeout: 5000 });
+      } else {
+        break;
+      }
+    }
+
+    // Wait for completion dialog and dismiss it to release scroll lock
+    await page.waitForSelector('.onboarding-dialog-card', { timeout: 15000 });
+    await page.locator('.onboarding-dialog-card .dialog-btn').last().click();
+    await page.waitForTimeout(300);
+
+    // Verify scroll lock released on completion
+    expect(await isScrollLocked(page)).toBe(false);
+    expect(await lockCount(page)).toBe(0);
+  });
+
+  test('Workspaces tour releases scroll lock on Escape', async ({ page }) => {
+    await page.evaluate(() => document.getElementById('helpBtn')!.click());
+    await page.waitForSelector('.help-menu-btn', { timeout: 3000 });
+    await page.locator('.help-menu-btn[data-action="workspaces-tour"]').click();
+    await page.waitForSelector('.onboarding-tooltip', { timeout: 5000 });
+    expect(await isScrollLocked(page)).toBe(true);
+
+    await page.keyboard.press('Escape');
+    await page.waitForTimeout(500);
+
+    // Dismiss exit confirmation dialog if present
+    const exitDialogBtn = page.locator('.onboarding-dialog-overlay .dialog-btn').last();
+    if (await exitDialogBtn.isVisible().catch(() => false)) {
+      await exitDialogBtn.click();
+      await page.waitForTimeout(200);
+    }
+
+    expect(await isScrollLocked(page)).toBe(false);
+    expect(await lockCount(page)).toBe(0);
+  });
+
+  test('Workspaces tour releases scroll lock on ✕ button', async ({ page }) => {
+    await page.evaluate(() => document.getElementById('helpBtn')!.click());
+    await page.waitForSelector('.help-menu-btn', { timeout: 3000 });
+    await page.locator('.help-menu-btn[data-action="workspaces-tour"]').click();
+    await page.waitForSelector('.onboarding-tooltip', { timeout: 5000 });
+    expect(await isScrollLocked(page)).toBe(true);
+
+    await page.locator('.tour-exit-btn').click();
+    await page.waitForTimeout(300);
+
+    // Dismiss exit confirmation dialog if present
+    const exitDialogBtn = page.locator('.onboarding-dialog-overlay .dialog-btn').last();
+    if (await exitDialogBtn.isVisible().catch(() => false)) {
+      await exitDialogBtn.click();
+      await page.waitForTimeout(200);
+    }
+
+    expect(await isScrollLocked(page)).toBe(false);
+    expect(await lockCount(page)).toBe(0);
+  });
+
+  test('Workspaces tour releases scroll lock on layout switch', async ({ page }) => {
+    await page.evaluate(() => document.getElementById('helpBtn')!.click());
+    await page.waitForSelector('.help-menu-btn', { timeout: 3000 });
+    await page.locator('.help-menu-btn[data-action="workspaces-tour"]').click();
+    await page.waitForSelector('.onboarding-tooltip', { timeout: 5000 });
+    expect(await isScrollLocked(page)).toBe(true);
+
+    // Switch layout via Settings - change the layout select dropdown
+    await page.evaluate(() => document.getElementById('settingsCogBtn')!.click());
+    await page.waitForSelector('#settingsModal', { timeout: 3000 });
+    const layoutSelect = page.locator('#layoutPreference');
+    await layoutSelect.selectOption('legacy');
+    await page.waitForTimeout(500);
+
+    // Tour should exit and release scroll lock
+    await page.waitForTimeout(500);
+    expect(await isScrollLocked(page)).toBe(false);
+    expect(await lockCount(page)).toBe(0);
+  });
+});
