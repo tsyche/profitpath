@@ -45,7 +45,7 @@ Industry Benchmarks (item 10) stays out of the top 3: it is blocked on sourcing 
     - Local benchmark (2026-12-23, `f3a8ff3`, 690 tests, `CI=1`, one retry): one worker took 45.3 min; two workers took 27.7 and 26.2 min. All three runs had 686 passed, 4 skipped, and no failures or retries. The Mac was under other load and is arm64, so trust the ratio, not the absolute times.
     - CI baseline with one worker: median 38.7 min for the test step over 19 runs (32.9-43.6). Two workers should take about 22-24 min (inferred). The repository is public, so runner minutes are free; the gain is waiting time.
     - Remaining: set CI workers to 2 in `playwright.config.ts` and run the Tests workflow three times on that commit. Keep two workers if all three pass with no flaky tests and a test step well below 33 min. Watch `workspace-results.spec.ts:264` in Firefox: it reached 24 s of its 30 s timeout with two workers.
-    - 🧑 needs-human: Tim approved the CI runs on 2026-12-23 but is holding all pushes; wait for him to lift the hold.
+    - Tim approved the CI runs on 2026-12-23 and lifted the push hold on 2026-12-26.
     - Effort: one-line change plus about 75 minutes of CI time.
 
 44. **Fix native local e2e failures** *(found 2026-12-05 during the Dependabot override run)*
