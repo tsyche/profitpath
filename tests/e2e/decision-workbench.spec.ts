@@ -47,12 +47,14 @@ for (const layout of ['legacy', 'workspaces']) {
       await expect(workbench).toContainText('100.0%');
       const summary = workbench.locator('[aria-label="Decision summary"]');
       if (width > 640) {
-        await expect(summary.getByRole('columnheader', { name: 'Today (baseline)', exact: true })).toBeVisible();
-        const header = await summary.getByRole('columnheader', { name: 'Today (baseline)', exact: true }).boundingBox();
-        const firstValue = await summary.locator('tbody tr').first().locator('td').first().boundingBox();
-        expect(header).not.toBeNull();
-        expect(firstValue).not.toBeNull();
-        expect(Math.abs(header!.x - firstValue!.x)).toBeLessThan(2);
+        const header = summary.getByRole('columnheader', { name: 'Today (baseline)', exact: true });
+        await expect(header).toBeVisible();
+        // Measure both in one call: the dialog scales while it opens, so two calls can see different frames.
+        const columnOffset = await header.evaluate(th => {
+          const firstValue = th.closest('table')!.querySelector('tbody td')!;
+          return Math.abs(th.getBoundingClientRect().x - firstValue.getBoundingClientRect().x);
+        });
+        expect(columnOffset).toBeLessThan(2);
       } else {
         await expect(summary.locator('tbody tr').first().locator('.decision-option-label')).toHaveText(['Today (baseline)', 'Raise', 'Stress']);
         expect(await summary.evaluate(el => el.scrollWidth <= el.clientWidth + 1)).toBe(true);
