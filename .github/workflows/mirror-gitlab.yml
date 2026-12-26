@@ -5,9 +5,7 @@ name: Mirror to GitLab
 on:
   push:
     branches: [main]
-    tags: ['*'] # path filters don't apply to tags
-    # Code pushes are mirrored after Build APK, which skips docs-only pushes.
-    paths: ['**/*.md', 'docs/**']
+    tags: ['*']
   # The Build APK job pushes its version-bump commit with GITHUB_TOKEN, which never fires a push event.
   workflow_run:
     workflows: [Build APK]

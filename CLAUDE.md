@@ -183,9 +183,9 @@ Each template includes appropriate pricing, frequency, and cost structures.
 
 ### Git Workflow
 
-`origin` pushes to GitHub. The GitHub repo and its GitLab mirror are private, so never link to them from the app. The `Mirror to GitLab` workflow copies main and tags to GitLab after each Build APK run; Cloudflare deploys from that mirror. Verify push destinations with `git remote get-url --all --push origin`.
+`origin` pushes to GitHub. The GitHub repo and its GitLab mirror are private, so never link to them from the app. The `Mirror to GitLab` workflow copies main and tags to GitLab on every push to main, and again after each Build APK run to pick up the version bump; Cloudflare deploys from that mirror. Verify push destinations with `git remote get-url --all --push origin`.
 
-Actions minutes are limited, so pushes that change only Markdown or `docs/` skip the browser tests, APK build and version bump. Unit tests still run because some of them check the docs, and the mirror runs directly.
+Actions minutes are limited, so pushes that change only Markdown or `docs/` skip the browser tests, APK build and version bump. Unit tests still run because some of them check the docs, and the mirror runs on every push.
 
 CI is designed to auto-bump the patch version on every other push to `main` (commits back with `[skip ci]`), which normally means the remote is 1 commit ahead by the time you're ready to push. Actions stopped triggering on push from 2026-07-23 (flagged GitHub account) and was working again by 2026-09-12, so the bump commits land again. Always rebase before committing or pushing:
 
