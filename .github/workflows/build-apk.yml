@@ -3,8 +3,10 @@ name: Build APK
 on:
   push:
     branches: [main]
+    paths-ignore: ['**/*.md', 'docs/**']
   pull_request:
     branches: [main]
+    paths-ignore: ['**/*.md', 'docs/**']
 
 # A newer push to the same PR supersedes the in-flight run; pushes to other
 # refs are never cancelled.
@@ -15,6 +17,7 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-26.04
+    timeout-minutes: 20
     permissions:
       contents: write
 
@@ -110,6 +113,7 @@ jobs:
         with:
           name: profitpath-v${{ steps.resolved.outputs.value }}
           path: android/app/build/outputs/apk/debug/*.apk
+          retention-days: 7
 
       - name: Delete existing release if present (on main branch only)
         if: github.ref == 'refs/heads/main' && github.event_name == 'push'

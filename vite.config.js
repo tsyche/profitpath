@@ -5,7 +5,6 @@ const { version } = JSON.parse(readFileSync(new URL('./package.json', import.met
 
 export default defineConfig({
   define: { __APP_VERSION__: JSON.stringify(version) },
-  base: process.env.GITHUB_PAGES ? '/profitpath/' : '/',
   build: {
     outDir: 'dist',
     rollupOptions: {

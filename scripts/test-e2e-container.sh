@@ -21,7 +21,11 @@ trap cleanup EXIT
 docker info >/dev/null
 mkdir -p "$results_dir"
 # Include uncommitted source, but exclude ignored files, dependencies and Git data.
+# Skip tracked files that are deleted on disk; tar would fail on them.
 git ls-files -z --cached --others --exclude-standard |
+  while IFS= read -r -d '' file; do
+    if [[ -e "$file" || -L "$file" ]]; then printf '%s\0' "$file"; fi
+  done |
   COPYFILE_DISABLE=1 tar --no-xattrs --null -T - -cf "$scratch_dir/source.tar"
 
 container_id="$(docker create --init --shm-size=1g --workdir /work "$image" \

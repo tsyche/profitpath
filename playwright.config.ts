@@ -5,7 +5,7 @@ export default defineConfig({
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 1 : 0,
-  workers: process.env.CI ? 1 : undefined,
+  workers: process.env.CI ? 2 : undefined,
   // CI also writes a JSON report; Playwright marks a retried pass as "flaky".
   reporter: process.env.CI
     ? [['list'], ['json', { outputFile: 'e2e-results/report.json' }]]

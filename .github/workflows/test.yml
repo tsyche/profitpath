@@ -1,10 +1,13 @@
+# Browser tests. Docs-only changes skip them; unit.yml still runs.
 name: Tests
 
 on:
   push:
     branches: [main]
+    paths-ignore: ['**/*.md', 'docs/**']
   pull_request:
     branches: [main]
+    paths-ignore: ['**/*.md', 'docs/**']
 
 # A newer push to the same PR supersedes the in-flight run; pushes to other
 # refs are never cancelled.
@@ -13,28 +16,9 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-  unit:
-    runs-on: ubuntu-26.04
-
-    steps:
-      - uses: actions/checkout@v7
-
-      - name: Set up Node.js
-        uses: actions/setup-node@v7
-        with:
-          node-version: '24'
-
-      - name: Install dependencies
-        run: npm ci
-
-      - name: Typecheck
-        run: npm run typecheck
-
-      - name: Run unit tests
-        run: npm run test:run
-
   e2e:
     runs-on: ubuntu-26.04
+    timeout-minutes: 60
 
     steps:
       - uses: actions/checkout@v7

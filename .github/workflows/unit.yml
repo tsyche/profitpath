@@ -1,4 +1,6 @@
-name: Deploy to GitHub Pages
+# Runs on every push, docs included: some unit tests check ROADMAP.md, FEATURES.md,
+# the ledger, and that AGENTS.md matches CLAUDE.md.
+name: Unit tests
 
 on:
   push:
@@ -13,12 +15,9 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-  build-and-deploy:
+  unit:
     runs-on: ubuntu-26.04
-    permissions:
-      contents: read
-      pages: write
-      id-token: write
+    timeout-minutes: 10
 
     steps:
       - uses: actions/checkout@v7
@@ -31,17 +30,8 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Build web app
-        run: npm run build
-        env:
-          GITHUB_PAGES: true
+      - name: Typecheck
+        run: npm run typecheck
 
-      - name: Upload artifact
-        uses: actions/upload-pages-artifact@v5
-        with:
-          path: 'dist'
-
-      - name: Deploy to GitHub Pages
-        if: github.ref == 'refs/heads/main' && github.event_name == 'push'
-        id: deployment
-        uses: actions/deploy-pages@v5
+      - name: Run unit tests
+        run: npm run test:run

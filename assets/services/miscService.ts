@@ -5,10 +5,10 @@ import {
 import { sanitizeScenarioState } from '../../src/sharing/sanitizeScenario';
 export { sanitizeScenarioState } from '../../src/sharing/sanitizeScenario';
 // Miscellaneous Helpers and UI Logic
-/* global render calc Chart */
+/* global render calc */
 
 // Capacitor WebView serves assets from http://localhost — use the real URL instead
-const PRODUCTION_URL = 'https://tsyche.github.io/profitpath';
+const PRODUCTION_URL = 'https://profitpath.tsyche.workers.dev';
 export function getShareBase() {
   const o = window.location.origin;
   if (o === 'http://localhost' || o === 'capacitor://localhost') return PRODUCTION_URL + '/';
@@ -39,16 +39,6 @@ import { renderSimpleChart, updateRichVisualizations as vizUpdateRichVisualizati
 import { downloadOrShare, isAndroidApp, openPrintTarget } from './reportDelivery';
 
 // Utility functions for export functionality
-
-function loadScript(src: string) {
-  return new Promise<void>((resolve, reject) => {
-    const script = document.createElement('script');
-    script.src = src;
-    script.onload = () => resolve();
-    script.onerror = reject;
-    document.head.appendChild(script);
-  });
-}
 
 export function escapeHtml(str: unknown) {
   return String(str == null ? '' : str)
@@ -301,7 +291,6 @@ window.showNotification = showNotification;
 function updateSocialMetaTags(state: { offerings: { name: string }[] }) {
   const title = 'ProfitPath Scenario: ' + state.offerings.map((o) => o.name).join(', ');
   const description = 'Check out my business profitability analysis with ' + state.offerings.length + ' service offerings';
-  const image = 'https://example.com/profitpath-logo.png'; // Placeholder URL
 
   // Update meta tags
   const metaTitle = document.querySelector('meta[property="og:title"]') || document.createElement('meta');
@@ -312,17 +301,12 @@ function updateSocialMetaTags(state: { offerings: { name: string }[] }) {
   metaDescription.setAttribute('property', 'og:description');
   metaDescription.setAttribute('content', description);
 
-  const metaImage = document.querySelector('meta[property="og:image"]') || document.createElement('meta');
-  metaImage.setAttribute('property', 'og:image');
-  metaImage.setAttribute('content', image);
-
   const metaUrl = document.querySelector('meta[property="og:url"]') || document.createElement('meta');
   metaUrl.setAttribute('property', 'og:url');
   metaUrl.setAttribute('content', encodeScenarioToURL(state) || getShareBase());
 
   document.head.appendChild(metaTitle);
   document.head.appendChild(metaDescription);
-  document.head.appendChild(metaImage);
   document.head.appendChild(metaUrl);
 }
 
@@ -456,50 +440,6 @@ export function loadState() {
 
 // Export functions for business logic
 // Removed redundant functions
-
-// Export functions for chart and visualization
-export function renderChart(containerId: string, data: unknown, options = {}) {
-  const container = document.getElementById(containerId);
-  if (!container) return;
-
-  // Lazy load chart library if not already loaded
-  if (typeof Chart === 'undefined') {
-    loadScript('https://cdn.jsdelivr.net/npm/chart.js').then(() => {
-      createChart(container, data, options);
-    });
-  } else {
-    createChart(container, data, options);
-  }
-}
-
-function createChart(container: HTMLElement, data: unknown, options: Record<string, unknown>) {
-  const ctx = (container as HTMLCanvasElement).getContext('2d');
-  const chartOptions = {
-    responsive: true,
-    maintainAspectRatio: false,
-    plugins: {
-      legend: {
-        position: 'top',
-      },
-      tooltip: {
-        mode: 'index',
-        intersect: false,
-      },
-    },
-    scales: {
-      y: {
-        beginAtZero: true,
-      },
-    },
-    ...options,
-  };
-
-  new Chart(ctx, {
-    type: 'bar',
-    data: data,
-    options: chartOptions,
-  });
-}
 
 // Export functions for scenario management
 export function saveScenario(name: string, description = '') {
@@ -1752,7 +1692,6 @@ export default {
   escapeHtml,
   exportAsCSV,
   shareScenario,
-  renderChart,
   saveScenario,
   loadScenario,
   deleteScenario,

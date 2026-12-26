@@ -23,8 +23,9 @@ details.
 
 `origin` pushes to GitHub; the `Mirror to GitLab` workflow copies `main` and tags to GitLab.
 
-CI is designed to auto-bump the patch version on every push to `main`
-(commits back with `[skip ci]`), so the remote is normally 1 commit ahead.
+CI is designed to auto-bump the patch version on every push to `main` that
+changes more than docs (commits back with `[skip ci]`), so the remote is
+normally 1 commit ahead.
 Actions was down 2026-07-23 to early September (flagged account) but works again.
 Always rebase before pushing:
 

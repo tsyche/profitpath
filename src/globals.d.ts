@@ -16,7 +16,6 @@ declare global {
   // Libraries loaded dynamically
   var XLSX: any;
   var html2canvas: any;
-  var Chart: any;
 
   // App state and cross-module functions exposed on window
   var state: import('./types').AppState;
@@ -33,6 +32,7 @@ declare global {
   var ppOpenModal: any;
   var ppCloseModal: any;
   var openWhatIfWizard: () => void;
+  var openLicenses: () => void;
   var acquireScrollLock: any;
   var releaseScrollLock: any;
   var hideContextualHelp: any;

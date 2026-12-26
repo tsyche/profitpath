@@ -5,13 +5,15 @@ name: Mirror to GitLab
 on:
   push:
     branches: [main]
-    tags: ['*']
+    tags: ['*'] # path filters don't apply to tags
+    # Code pushes are mirrored after Build APK, which skips docs-only pushes.
+    paths: ['**/*.md', 'docs/**']
   # The Build APK job pushes its version-bump commit with GITHUB_TOKEN, which never fires a push event.
   workflow_run:
     workflows: [Build APK]
     types: [completed]
   schedule:
-    - cron: '23 6 * * *' # safety net
+    - cron: '23 6 * * 1' # weekly safety net
   workflow_dispatch:
 
 # Serialize mirrors; never cancel one mid-push.
@@ -24,6 +26,7 @@ permissions:
 
 jobs:
   mirror:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.event == 'push'
     runs-on: ubuntu-26.04
     timeout-minutes: 5
     steps:

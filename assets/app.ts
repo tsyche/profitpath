@@ -8,6 +8,7 @@ import { bindCsvImport, initScenarioComparison, setSharedComparisonScenarios, sh
 import { openSharedDecision } from './components/DecisionWorkbench';
 import { initAppState, persistState, pushHistory, redo, state, undo } from './state/appState';
 import { bindPanelToggle, initAdvancedChartsPanel, initAdvisorPanel, initAnalysisPanels, initCustomerAnalyticsPanel, initInsightsPanel, initMixOptimizerPanel, initReversePanel, initWhatIfWizard } from './components/AnalysisPanels';
+import { initLicenses } from './components/Licenses';
 import { bindControls, render, syncCurrencySelect, updateOutputs } from './components/AppRender';
 import { initSettings } from './components/SettingsPanel';
 import { bindMenus, bindScenariosAndGlobals } from './components/AppMenus';
@@ -244,6 +245,7 @@ try {
   initReversePanel();
   initAdvancedChartsPanel();
   initWhatIfWizard();
+  initLicenses();
   if (!usesWorkspaces()) initAnalysisTabs();
   initSetupGroups();
 } catch {

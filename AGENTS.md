@@ -82,6 +82,7 @@ src/
 index.html           # Main HTML structure
 public/sw.js         # Service worker for PWA functionality
 manifest.json        # PWA configuration
+THIRD_PARTY_NOTICES.txt # Notices for shipped libraries and the font, shown in the menu's Licenses screen; update it when a runtime or Android dependency changes
 ```
 
 ### Core Modules
@@ -182,9 +183,11 @@ Each template includes appropriate pricing, frequency, and cost structures.
 
 ### Git Workflow
 
-`origin` pushes to GitHub. The `Mirror to GitLab` workflow copies main and tags to GitLab; Cloudflare deploys from that mirror. Verify push destinations with `git remote get-url --all --push origin`.
+`origin` pushes to GitHub. The GitHub repo and its GitLab mirror are private, so never link to them from the app. The `Mirror to GitLab` workflow copies main and tags to GitLab after each Build APK run; Cloudflare deploys from that mirror. Verify push destinations with `git remote get-url --all --push origin`.
 
-CI is designed to auto-bump the patch version on every push to `main` (commits back with `[skip ci]`), which normally means the remote is 1 commit ahead by the time you're ready to push. Actions stopped triggering on push from 2026-07-23 (flagged GitHub account) and was working again by 2026-09-12, so the bump commits land again. Always rebase before committing or pushing:
+Actions minutes are limited, so pushes that change only Markdown or `docs/` skip the browser tests, APK build and version bump. Unit tests still run because some of them check the docs, and the mirror runs directly.
+
+CI is designed to auto-bump the patch version on every other push to `main` (commits back with `[skip ci]`), which normally means the remote is 1 commit ahead by the time you're ready to push. Actions stopped triggering on push from 2026-07-23 (flagged GitHub account) and was working again by 2026-09-12, so the bump commits land again. Always rebase before committing or pushing:
 
 ```bash
 git pull --rebase
@@ -226,7 +229,7 @@ To exercise different business situations, use the Templates menu, which loads r
 
 ### Testing Strategy
 
-#### Test Coverage (983 unit tests across 86 files — 982 passing, 1 existing skip — plus 852 Playwright e2e cases across 54 files, Chromium + Firefox)
+#### Test Coverage (993 unit tests across 88 files — 992 passing, 1 existing skip — plus 852 Playwright e2e cases across 54 files, Chromium + Firefox)
 - **Unit Tests**: Business logic, calculation engine, utility functions
 - **Integration Tests**: UI components and user workflows
 - **Fuzz Tests**: Seeded property tests for the calculation engine and input sanitizers (`src/test/fuzz.test.ts`)

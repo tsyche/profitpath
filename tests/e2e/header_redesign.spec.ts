@@ -138,6 +138,18 @@ test.describe('Header redesign — modals open & are theme-matched (dark)', () =
     expect(isDark(bg), `feedback content bg ${bg} should be dark`).toBeTruthy();
   });
 
+  test('Licenses opens from the menu with the bundled notices and closes', async ({ page }) => {
+    await setup(page, { theme: 'dark' });
+    await page.locator('#appMenuBtn').click();
+    await page.locator('.app-drawer .drawer-item', { hasText: 'Licenses' }).click();
+    const dialog = page.getByRole('dialog', { name: 'Licenses' });
+    await expect(dialog).toContainText('All rights reserved');
+    await expect(dialog).toContainText('SIL OPEN FONT LICENSE');
+    expect(await dialog.evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(0);
+    await page.keyboard.press('Escape');
+    await expect(dialog).toHaveCount(0);
+  });
+
   test('View Analytics opens the analytics dashboard (header themed dark)', async ({ page }) => {
     await setup(page, { theme: 'dark' });
     await page.locator('#appMenuBtn').click();

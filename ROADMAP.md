@@ -9,7 +9,7 @@ See [README.md](README.md) for setup and development instructions. Shipped work 
 ## Recommended Next
 
 1. **Finish device/human acceptance** (item 40): participant comprehension remains open. Workspaces is already the new-device default.
-2. **CI worker benchmark** (item 43): the local benchmark is done; confirm two workers with three CI runs.
+2. **CI worker benchmark** (item 43): CI now uses two workers; confirm with three passing CI runs.
 3. **Mobile density** (item 46): implement design A, the flat list.
 
 ### Bundle status
@@ -43,10 +43,11 @@ Industry Benchmarks (item 10) stays out of the top 3: it is blocked on sourcing 
     - Compare the full release browser suite with one and two workers to reduce CI duration and runner minutes.
     - Acceptance: record duration, failures and retries under comparable conditions; retain two workers only if reliability is preserved and runtime materially improves.
     - Local benchmark (2026-12-23, `f3a8ff3`, 690 tests, `CI=1`, one retry): one worker took 45.3 min; two workers took 27.7 and 26.2 min. All three runs had 686 passed, 4 skipped, and no failures or retries. The Mac was under other load and is arm64, so trust the ratio, not the absolute times.
-    - CI baseline with one worker: median 38.7 min for the test step over 19 runs (32.9-43.6). Two workers should take about 22-24 min (inferred). The repository is public, so runner minutes are free; the gain is waiting time.
-    - Remaining: set CI workers to 2 in `playwright.config.ts` and run the Tests workflow three times on that commit. Keep two workers if all three pass with no flaky tests and a test step well below 33 min. Watch `workspace-results.spec.ts:264` in Firefox: it reached 24 s of its 30 s timeout with two workers.
+    - CI baseline with one worker: median 38.7 min for the test step over 19 runs (32.9-43.6). Two workers should take about 22-24 min (inferred). The repository is moving to private, where all runs share 2,000 free minutes a month, so this saves quota as well as waiting time.
+    - 2026-12-26: `playwright.config.ts` uses two workers in CI.
+    - Remaining: three passing Tests runs with two workers. Keep two workers if all three pass with no flaky tests and a test step well below 33 min. Watch `workspace-results.spec.ts:264` in Firefox: it reached 24 s of its 30 s timeout with two workers.
     - Tim approved the CI runs on 2026-12-23 and lifted the push hold on 2026-12-26.
-    - Effort: one-line change plus about 75 minutes of CI time.
+    - Effort: about 75 minutes of CI time.
 
 44. **Fix native local e2e failures** *(found 2026-12-05 during the Dependabot override run)*
     - Native Playwright Firefox doesn't launch on the primary Mac ("Could not find profile folder"), failing 323 tests. `just test-e2e-container --project=firefox` passes (319 passed, 4 skipped), so it's a local launch issue, not an app bug.
@@ -158,6 +159,11 @@ Industry Benchmarks (item 10) stays out of the top 3: it is blocked on sourcing 
     - Effort: ~3-5 hours Android, iOS estimated after item 13.
     - 🧑 needs-human: release-signing certificate access and physical-device link verification; iOS also needs Xcode.
 
+13b. **Public home for APK downloads** *(undecided)*
+    - 🧑 needs-human: choose where the public gets the Android app, such as Google Play or a download page on the live site.
+    - Public downloads are paused since 2026-12-26 because GitHub Releases are private. CI still builds every APK.
+    - Installed apps keep creating share links to the retired GitHub Pages address until they are updated.
+
 14. **Advanced Scenario Management**
     - 🧑 needs-human: team sharing needs backend infrastructure and a hosting/account decision
     - Scenario versioning and history tracking
@@ -212,7 +218,7 @@ Privacy-first freemium model planned post-launch. The app remains free until dem
 
 ## Status & Notes
 
-- **Current status**: 983 unit tests across 86 files (982 passing, one existing skip), 852 release Playwright cases across 54 files on Chromium + Firefox, plus four production zoom/PDF cases, four production offline cases, and 30 separate design-review cases; axe a11y scans included. Classic and Workspaces remain available during item 25 acceptance. July 2026: client mix optimizer, advanced chart types (heat map/radar/funnel), KPI visual polish, animated counters, GoatCounter analytics + APK release pipeline hardened, scroll-lock reference-counting leaks fixed. October 2026: bug sweep, per-scenario currency, expenses, ranges, offering types, and the Insights and Reverse Calculator panels (see the [shipped ledger](docs/ledger/ROADMAP_SHIPPED.md)).
+- **Current status**: 993 unit tests across 88 files (992 passing, one existing skip), 852 release Playwright cases across 54 files on Chromium + Firefox, plus four production zoom/PDF cases, four production offline cases, and 30 separate design-review cases; axe a11y scans included. Classic and Workspaces remain available during item 25 acceptance. July 2026: client mix optimizer, advanced chart types (heat map/radar/funnel), KPI visual polish, animated counters, GoatCounter analytics + APK release pipeline hardened, scroll-lock reference-counting leaks fixed. October 2026: bug sweep, per-scenario currency, expenses, ranges, offering types, and the Insights and Reverse Calculator panels (see the [shipped ledger](docs/ledger/ROADMAP_SHIPPED.md)).
 - **Foundation history**: see the [shipped ledger](docs/ledger/ROADMAP_SHIPPED.md); completed work is indexed there.
 - **Latest milestones** (July 2026):
   - Client Mix Optimizer: grid-search + hill-climbing mix suggestions, fully wired panel
@@ -222,7 +228,7 @@ Privacy-first freemium model planned post-launch. The app remains free until dem
   - GoatCounter analytics + APK release pipeline hardened: build-time platform stamping (web vs APK), real `versionCode`/`versionName` on every build, auto-generated release notes
   - Scroll lock reference-counting leaks fixed across 3 sites (modal double-open, analytics↔advanced dashboard transition); dead logo link fixed
 - **Next priorities**: see Recommended Next above.
-- **Strategic positioning**: prioritize concrete modeling gaps over backend expansion. Workspaces is the default; item 40 owns remaining acceptance. Android ships today; iOS/toolchain alignment remains in item 13.
+- **Strategic positioning**: prioritize concrete modeling gaps over backend expansion. Workspaces is the default; item 40 owns remaining acceptance. Android builds in CI with public downloads paused (item 13b); iOS/toolchain alignment remains in item 13.
 - **Known debt**: CLI 8.6 and core/platform 5.7 remain mismatched; item 13 owns alignment. `npm audit --omit=dev` reported zero vulnerabilities on 2026-11-10; that check does not establish the security status of development dependencies.
 - **Blocked major bumps** (ignored in `.github/dependabot.yml`; 2026-09-25): vitest/@vitest/ui 5 fails 11 unit tests; jsdom 30 and jest-dom 7 untried; typescript 7 is blocked because typescript-eslint peers `typescript <6.1.0` (project is on 6.0.3; recheck when typescript-eslint supports 7). Also note `@capacitor/cli` is ^8 while `@capacitor/core` and the platform packages are ^5 — a pre-existing mismatch to resolve with the Capacitor upgrade. Remove each ignore once fixed.
 

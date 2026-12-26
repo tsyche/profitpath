@@ -5052,6 +5052,7 @@ input[type="checkbox"] {
 .pp-sheet-x svg { width: 18px; height: 18px; }
 .pp-sheet-body { padding: 18px 18px 22px; overflow-y: auto; overscroll-behavior: contain; }
 .pp-sheet-note { margin: 0 0 14px; color: var(--muted); font-size: 13px; }
+.license-text { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 12px; }
 
 /* Mobile: every sheet (and the legacy .modal-content modals) docks to the bottom
    and rises up — one consistent presentation across all modals. */

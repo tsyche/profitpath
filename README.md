@@ -2,15 +2,13 @@
 
 **TL;DR:** Model service-business profitability and capacity in your browser. Business inputs stay on your device; save scenarios, compare alternatives, and export results.
 
+[![Unit tests](https://github.com/tsyche/profitpath/actions/workflows/unit.yml/badge.svg)](https://github.com/tsyche/profitpath/actions/workflows/unit.yml)
 [![Tests](https://github.com/tsyche/profitpath/actions/workflows/test.yml/badge.svg)](https://github.com/tsyche/profitpath/actions/workflows/test.yml)
 [![Build APK](https://github.com/tsyche/profitpath/actions/workflows/build-apk.yml/badge.svg)](https://github.com/tsyche/profitpath/actions/workflows/build-apk.yml)
-[![Deploy](https://github.com/tsyche/profitpath/actions/workflows/deploy-pages.yml/badge.svg)](https://github.com/tsyche/profitpath/actions/workflows/deploy-pages.yml)
-[![Version](https://img.shields.io/github/v/release/tsyche/profitpath?include_prereleases&label=version)](https://github.com/tsyche/profitpath/releases)
-[![License](https://img.shields.io/github/license/tsyche/profitpath)](LICENSE)
 
 Client-side profitability and capacity simulator for recurring service businesses. Provides real-time calculations, scenario management, and advanced export capabilities with progressive disclosure UI.
 
-**Live**: [profitpath.tsyche.workers.dev](https://profitpath.tsyche.workers.dev) (Cloudflare Workers, deployed from the [GitLab mirror](https://gitlab.com/tsyche/profitpath)) · [tsyche.github.io/profitpath](https://tsyche.github.io/profitpath/) (GitHub Pages)
+**Live**: [profitpath.tsyche.workers.dev](https://profitpath.tsyche.workers.dev) (Cloudflare Workers, deployed from a private GitLab mirror). Public Android APK downloads are paused.
 
 ## Contents
 
@@ -159,4 +157,4 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for setup, testing, and branch/PR convent
 
 ## License
 
-See LICENSE file for details
+All rights reserved. See [LICENSE](LICENSE).
