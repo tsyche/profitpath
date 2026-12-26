@@ -44,6 +44,16 @@ describe('FeedbackCollector — remote delivery', () => {
     expect(body.subject).toContain('ProfitPath Feedback');
   });
 
+  it('never sends or stores the address query or hash, which can hold a shared scenario', () => {
+    collector.remoteAccessKey = 'test-key';
+    collector.submitFeedback({ ...validFeedback, url: 'https://example.test/app/?scenario=SECRET_PRICES&name=Client#SECRET_HASH' });
+
+    const rawBody = required(vi.mocked(global.fetch).mock.calls[0][1]).body;
+    if (typeof rawBody !== 'string') throw new Error('Expected JSON request body');
+    expect(JSON.parse(rawBody).page).toBe('https://example.test/app/');
+    expect(rawBody + JSON.stringify(collector.getAllFeedback())).not.toMatch(/SECRET|Client/);
+  });
+
   it('marks the stored item synced after a successful send', async () => {
     collector.remoteAccessKey = 'test-key';
     const fb = collector.submitFeedback({ ...validFeedback });

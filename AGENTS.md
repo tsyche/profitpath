@@ -229,7 +229,7 @@ To exercise different business situations, use the Templates menu, which loads r
 
 ### Testing Strategy
 
-#### Test Coverage (993 unit tests across 88 files — 992 passing, 1 existing skip — plus 852 Playwright e2e cases across 54 files, Chromium + Firefox)
+#### Test Coverage (994 unit tests across 88 files — 993 passing, 1 existing skip — plus 852 Playwright e2e cases across 54 files, Chromium + Firefox)
 - **Unit Tests**: Business logic, calculation engine, utility functions
 - **Integration Tests**: UI components and user workflows
 - **Fuzz Tests**: Seeded property tests for the calculation engine and input sanitizers (`src/test/fuzz.test.ts`)

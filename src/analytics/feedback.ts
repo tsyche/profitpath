@@ -334,6 +334,9 @@ This feedback was submitted via the ProfitPath feedback form.
     const sensitiveFields = ['email', 'contactEmail', 'name', 'phone', 'address', 'creditCard'];
     sensitiveFields.forEach(field => delete sanitized[field]);
 
+    // Shared links carry scenario data in the query, so keep only the page address
+    if (sanitized.url) sanitized.url = String(sanitized.url).split(/[?#]/)[0];
+
     // Sanitize comment
     if (sanitized.comment) {
       sanitized.comment = String(sanitized.comment)
