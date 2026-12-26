@@ -19,7 +19,7 @@
 ## Technical Architecture
 
 ### Frontend Architecture
-- **Build System**: Vite v8.4.2 with JSX support
+- **Build System**: Vite v8.4.6 with JSX support
 - **Testing**: Vitest v4.1.12 with jsdom environment
 - **Code Quality**: ESLint with comprehensive rules
 - **Language**: TypeScript (`strict: true`; see Build Process > TypeScript Support)
